@@ -1,19 +1,19 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version Change: 1.0.0 → 1.1.0
+Version Change: 1.1.0 → 1.1.1
 Last Updated: 2025-11-24
 
 Amendment Summary:
-- MINOR version bump: Added Tailwind CSS to frontend technology stack
-- Updated Principle V (Technology Stack Adherence) to mandate Tailwind CSS
-- Updated Technology Constraints > Frontend Standards to include Tailwind requirements
+- PATCH version bump: Clarifications to backend technology constraints
+- Corrected validation framework from "Shouldly" to "FluentValidation"
+- Added explicit backend testing framework requirements (xUnit + Shouldly)
 
-Modified Principles:
-- V. Technology Stack Adherence: Added Tailwind CSS to mandatory frontend stack
+Modified Sections:
+- Technology Constraints > Backend Standards: Fixed validation framework, added testing requirements
 
 Templates Requiring Updates:
-✅ plan-template.md - No changes needed (supports technology constraints)
+✅ plan-template.md - No changes needed
 ✅ spec-template.md - No changes needed
 ✅ tasks-template.md - No changes needed
 
@@ -120,9 +120,10 @@ The application MUST strictly adhere to the defined technology stack to maintain
 - API endpoints MUST follow RESTful conventions (GET, POST, PUT, DELETE)
 - Minimal API MUST use route groups for logical organization
 - DTOs (Data Transfer Objects) MUST be used for request/response models
-- Validation MUST be implemented using Shouldly or Data Annotations
+- Validation MUST be implemented using FluentValidation or Data Annotations
 - Error handling MUST return consistent error response formats with appropriate HTTP status codes
 - API versioning SHOULD be implemented for public endpoints
+- Testing MUST use xUnit as the test framework with Shouldly for assertions
 
 ### Database Standards
 
@@ -176,4 +177,4 @@ This constitution supersedes all other development practices and guidelines. All
 - Complexity that violates principles MUST be explicitly justified and documented
 - Regular audits SHOULD be conducted to ensure ongoing compliance
 
-**Version**: 1.1.0 | **Ratified**: 2025-11-24 | **Last Amended**: 2025-11-24
+**Version**: 1.1.1 | **Ratified**: 2025-11-24 | **Last Amended**: 2025-11-24
