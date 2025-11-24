@@ -1,22 +1,21 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version Change: Initial → 1.0.0
-Created: 2025-11-24
+Version Change: 1.0.0 → 1.1.0
+Last Updated: 2025-11-24
 
-This is the initial constitution for Patriots Social.
+Amendment Summary:
+- MINOR version bump: Added Tailwind CSS to frontend technology stack
+- Updated Principle V (Technology Stack Adherence) to mandate Tailwind CSS
+- Updated Technology Constraints > Frontend Standards to include Tailwind requirements
 
-Principles Established:
-- I. Clean Code & Maintainability
-- II. Test Coverage (NON-NEGOTIABLE)
-- III. Responsive Design
-- IV. Azure Cloud Compatibility
-- V. Technology Stack Adherence
+Modified Principles:
+- V. Technology Stack Adherence: Added Tailwind CSS to mandatory frontend stack
 
 Templates Requiring Updates:
-✅ plan-template.md - Verified alignment with principles
-✅ spec-template.md - Verified alignment with principles
-✅ tasks-template.md - Verified alignment with principles
+✅ plan-template.md - No changes needed (supports technology constraints)
+✅ spec-template.md - No changes needed
+✅ tasks-template.md - No changes needed
 
 Follow-up TODOs: None
 -->
@@ -88,11 +87,11 @@ The application MUST be designed and deployed to run efficiently on Microsoft Az
 The application MUST strictly adhere to the defined technology stack to maintain consistency and leverage team expertise.
 
 **Mandatory Stack**:
-- **Frontend**: Vue 3 (Composition API preferred) with TypeScript
+- **Frontend**: Vue 3 (Composition API preferred) with TypeScript and Tailwind CSS
 - **Backend**: .NET Core 9 Minimal API
 - **Database**: Azure CosmosDB (NoSQL)
-- **Authentication**: JWT tokens, optionally integrated with Azure AD B2C
-- **Hosting**: Microsoft Azure (Container Apps, App Service, or Functions)
+- **Authentication**: JWT tokens
+- **Hosting**: Microsoft Azure (Container Apps or App Service)
 
 **Requirements**:
 - New features MUST use the approved stack components
@@ -110,7 +109,9 @@ The application MUST strictly adhere to the defined technology stack to maintain
 
 - Vue 3 components MUST use `<script setup>` syntax with Composition API
 - State management MUST use Pinia (if needed) or Vue 3 reactivity primitives
-- Styling MUST use scoped CSS or CSS modules to prevent conflicts
+- Styling MUST use Tailwind CSS utility classes for all UI components
+- Custom CSS SHOULD be minimized; use Tailwind's `@apply` directive or component classes when needed
+- Tailwind configuration MUST be customized for project branding (colors, fonts, spacing)
 - TypeScript MUST be used for type safety in all .vue files and .ts modules
 - Accessibility (a11y) standards MUST be followed (ARIA labels, semantic HTML, keyboard navigation)
 
@@ -119,7 +120,7 @@ The application MUST strictly adhere to the defined technology stack to maintain
 - API endpoints MUST follow RESTful conventions (GET, POST, PUT, DELETE)
 - Minimal API MUST use route groups for logical organization
 - DTOs (Data Transfer Objects) MUST be used for request/response models
-- Validation MUST be implemented using FluentValidation or Data Annotations
+- Validation MUST be implemented using Shouldly or Data Annotations
 - Error handling MUST return consistent error response formats with appropriate HTTP status codes
 - API versioning SHOULD be implemented for public endpoints
 
@@ -175,4 +176,4 @@ This constitution supersedes all other development practices and guidelines. All
 - Complexity that violates principles MUST be explicitly justified and documented
 - Regular audits SHOULD be conducted to ensure ongoing compliance
 
-**Version**: 1.0.0 | **Ratified**: 2025-11-24 | **Last Amended**: 2025-11-24
+**Version**: 1.1.0 | **Ratified**: 2025-11-24 | **Last Amended**: 2025-11-24
