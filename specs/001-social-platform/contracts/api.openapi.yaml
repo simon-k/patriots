@@ -1,0 +1,763 @@
+openapi: 3.0.3
+info:
+  title: Patriots Social API
+  description: REST API for Patriots Social platform - a social media platform for New England Patriots fans
+  version: 1.0.0
+  contact:
+    name: Patriots Social Development Team
+
+servers:
+  - url: https://api.patriots-social.azurewebsites.net
+    description: Production
+  - url: https://localhost:5001
+    description: Local development
+
+tags:
+  - name: Authentication
+    description: User registration and login
+  - name: Users
+    description: User profile management
+  - name: Posts
+    description: Post creation and retrieval
+  - name: Replies
+    description: Reply management
+  - name: Reactions
+    description: Emoji reactions
+
+security:
+  - BearerAuth: []
+
+paths:
+  # Authentication Endpoints
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new user
+      description: Create a new user account with email, username, and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: User successfully registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          $ref: '#/components/responses/ConflictError'
+
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Login user
+      description: Authenticate user with email/username and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  # User Endpoints
+  /api/users/me:
+    get:
+      tags: [Users]
+      summary: Get current user profile
+      description: Retrieve the authenticated user's profile
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+    patch:
+      tags: [Users]
+      summary: Update current user profile
+      description: Update bio and/or profile picture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+    delete:
+      tags: [Users]
+      summary: Delete current user account
+      description: Soft delete user account (content preserved as "[deleted user]")
+      responses:
+        '204':
+          description: Account deleted successfully
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/users/me/profile-picture:
+    post:
+      tags: [Users]
+      summary: Upload profile picture
+      description: Upload a profile picture (max 5MB, 400x400px square)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image file (JPG, PNG, GIF, WebP)
+      responses:
+        '200':
+          description: Profile picture uploaded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profilePictureUrl:
+                    type: string
+                    format: uri
+                    example: https://patriotssocial.blob.core.windows.net/profile-pictures/user123-abc.jpg
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  # Post Endpoints
+  /api/posts:
+    get:
+      tags: [Posts]
+      summary: Get all posts
+      description: Retrieve all posts ordered by creation date (newest first). Public access.
+      security: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+        - name: continuationToken
+          in: query
+          schema:
+            type: string
+          description: Pagination token from previous response
+      responses:
+        '200':
+          description: List of posts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostListResponse'
+
+    post:
+      tags: [Posts]
+      summary: Create a new post
+      description: Create a new post with rich text content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePostRequest'
+      responses:
+        '201':
+          description: Post created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/posts/{postId}:
+    get:
+      tags: [Posts]
+      summary: Get a single post
+      description: Retrieve a post by ID with denormalized reaction counts. Public access.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/postId'
+      responses:
+        '200':
+          description: Post details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+    patch:
+      tags: [Posts]
+      summary: Edit a post
+      description: Update post content (only by author)
+      parameters:
+        - $ref: '#/components/parameters/postId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditPostRequest'
+      responses:
+        '200':
+          description: Post updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  # Reply Endpoints
+  /api/posts/{postId}/replies:
+    get:
+      tags: [Replies]
+      summary: Get all replies for a post
+      description: Retrieve all replies for a specific post, ordered by creation date. Public access.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/postId'
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: List of replies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reply'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+    post:
+      tags: [Replies]
+      summary: Create a reply to a post
+      description: Add a new reply to an existing post
+      parameters:
+        - $ref: '#/components/parameters/postId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReplyRequest'
+      responses:
+        '201':
+          description: Reply created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reply'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /api/replies/{replyId}:
+    patch:
+      tags: [Replies]
+      summary: Edit a reply
+      description: Update reply content (only by author)
+      parameters:
+        - $ref: '#/components/parameters/replyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditReplyRequest'
+      responses:
+        '200':
+          description: Reply updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reply'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  # Reaction Endpoints
+  /api/posts/{postId}/reactions:
+    post:
+      tags: [Reactions]
+      summary: Add reaction to a post
+      description: Add or change emoji reaction on a post
+      parameters:
+        - $ref: '#/components/parameters/postId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddReactionRequest'
+      responses:
+        '201':
+          description: Reaction added
+        '200':
+          description: Reaction changed
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+    delete:
+      tags: [Reactions]
+      summary: Remove reaction from a post
+      description: Remove user's reaction from a post
+      parameters:
+        - $ref: '#/components/parameters/postId'
+      responses:
+        '204':
+          description: Reaction removed
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+  /api/replies/{replyId}/reactions:
+    post:
+      tags: [Reactions]
+      summary: Add reaction to a reply
+      description: Add or change emoji reaction on a reply
+      parameters:
+        - $ref: '#/components/parameters/replyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddReactionRequest'
+      responses:
+        '201':
+          description: Reaction added
+        '200':
+          description: Reaction changed
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+    delete:
+      tags: [Reactions]
+      summary: Remove reaction from a reply
+      description: Remove user's reaction from a reply
+      parameters:
+        - $ref: '#/components/parameters/replyId'
+      responses:
+        '204':
+          description: Reaction removed
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from /api/auth/login or /api/auth/register
+
+  parameters:
+    postId:
+      name: postId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Unique post identifier
+
+    replyId:
+      name: replyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Unique reply identifier
+
+  schemas:
+    # Auth Schemas
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - username
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: fan@patriots.com
+        username:
+          type: string
+          minLength: 3
+          maxLength: 20
+          pattern: '^[a-zA-Z0-9_]+$'
+          example: patriots_fan_dk
+        password:
+          type: string
+          minLength: 8
+          example: SecureP@ss123
+
+    LoginRequest:
+      type: object
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          type: string
+          description: Email or username
+          example: patriots_fan_dk
+        password:
+          type: string
+          example: SecureP@ss123
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          description: JWT bearer token
+          example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+        user:
+          $ref: '#/components/schemas/UserProfile'
+
+    # User Schemas
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 550e8400-e29b-41d4-a716-446655440000
+        email:
+          type: string
+          format: email
+          example: fan@patriots.com
+        username:
+          type: string
+          example: patriots_fan_dk
+        profilePictureUrl:
+          type: string
+          format: uri
+          nullable: true
+          example: https://patriotssocial.blob.core.windows.net/profile-pictures/user123.jpg
+        bio:
+          type: string
+          maxLength: 500
+          example: Die-hard Patriots fan from Copenhagen! 🏈
+        createdAt:
+          type: string
+          format: date-time
+          example: 2025-11-25T10:30:00Z
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        bio:
+          type: string
+          maxLength: 500
+          example: Updated bio text
+
+    # Post Schemas
+    CreatePostRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: HTML content from TipTap editor
+          example: <p>The <strong>Patriots</strong> are looking great this season! 🏈</p>
+
+    EditPostRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Updated HTML content
+          example: <p><em>Updated:</em> The <strong>Patriots</strong> are looking amazing this season! 🏈</p>
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        authorUsername:
+          type: string
+          example: patriots_fan_dk
+        content:
+          type: string
+          example: <p>The <strong>Patriots</strong> are looking great this season! 🏈</p>
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        isEdited:
+          type: boolean
+          example: false
+        replyCount:
+          type: integer
+          example: 5
+        reactionCounts:
+          $ref: '#/components/schemas/ReactionCounts'
+
+    PostListResponse:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+        continuationToken:
+          type: string
+          nullable: true
+          description: Token for next page (null if no more results)
+
+    # Reply Schemas
+    CreateReplyRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: HTML content from TipTap editor
+          example: <p>I completely agree! Let's go Pats! 🙌</p>
+
+    EditReplyRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          example: <p><em>Updated reply</em></p>
+
+    Reply:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        postId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          format: uuid
+        authorUsername:
+          type: string
+          example: patriots_fan_dk
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        isEdited:
+          type: boolean
+        reactionCounts:
+          $ref: '#/components/schemas/ReactionCounts'
+
+    # Reaction Schemas
+    AddReactionRequest:
+      type: object
+      required:
+        - reactionType
+      properties:
+        reactionType:
+          type: string
+          enum: [like, love, celebrate, insightful]
+          example: like
+
+    ReactionCounts:
+      type: object
+      properties:
+        like:
+          type: integer
+          minimum: 0
+          example: 12
+        love:
+          type: integer
+          minimum: 0
+          example: 5
+        celebrate:
+          type: integer
+          minimum: 0
+          example: 3
+        insightful:
+          type: integer
+          minimum: 0
+          example: 1
+
+    # Error Schemas
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Validation failed
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                    example: content
+                  message:
+                    type: string
+                    example: Post cannot exceed 5,000 characters
+
+  responses:
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: VALIDATION_ERROR
+              message: Validation failed
+              details:
+                - field: content
+                  message: Content is required
+
+    UnauthorizedError:
+      description: Unauthorized - missing or invalid token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: UNAUTHORIZED
+              message: Authentication required
+
+    ForbiddenError:
+      description: Forbidden - authenticated but not authorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: FORBIDDEN
+              message: You can only edit your own posts
+
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: NOT_FOUND
+              message: Post not found
+
+    ConflictError:
+      description: Conflict - resource already exists
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: CONFLICT
+              message: Username already exists
