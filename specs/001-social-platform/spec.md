@@ -131,7 +131,7 @@ The platform features visual branding that matches Patriots.com color scheme, cr
 - **FR-001**: System MUST allow new users to create an account with a unique username, email address, password, and optional profile picture
 - **FR-002**: System MUST validate that usernames are unique across all users
 - **FR-003**: System MUST validate email addresses are in a valid format (contains @, domain, etc.)
-- **FR-004**: System MUST enforce password requirements (minimum 8 characters, at least one uppercase, one lowercase, one number)
+- **FR-004**: System MUST enforce password requirements (minimum 8 characters, at least one uppercase, one lowercase, one number, and at least one special character)
 - **FR-005**: System MUST allow users to upload profile pictures in common image formats (JPG, PNG, GIF, WebP)
 - **FR-006**: System MUST resize profile pictures to 400x400 pixels (square format) for consistent display
 - **FR-007**: System MUST allow authenticated users to edit their profile information (username, email, profile picture, password)
@@ -150,7 +150,7 @@ The platform features visual branding that matches Patriots.com color scheme, cr
 - **FR-013**: System MUST allow users to log out, invalidating their session
 - **FR-014**: System MUST allow unauthenticated users to view posts, replies, and reaction counts
 - **FR-015**: System MUST prevent unauthenticated access to protected features (posting, replying, reacting, profile editing)
-- **FR-016**: System MUST provide password reset capability via email
+- **FR-016**: System SHOULD provide password reset capability via email
 
 #### Post Creation and Display
 
@@ -184,7 +184,7 @@ The platform features visual branding that matches Patriots.com color scheme, cr
 #### Emoji Reactions
 
 - **FR-036**: System MUST allow authenticated users to add emoji reactions to posts and replies
-- **FR-037**: System MUST support a standard set of emoji reactions (like, love, laugh, wow, sad, angry minimum)
+- **FR-037**: System MUST support a standard set of emoji reactions (like, love, celebrate, insightful)
 - **FR-038**: System MUST allow authenticated users to add only one reaction per post/reply (can change to different emoji)
 - **FR-039**: System MUST allow authenticated users to remove their reaction
 - **FR-040**: System MUST display reaction counts grouped by emoji type to all visitors

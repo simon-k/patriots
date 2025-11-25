@@ -14,7 +14,7 @@ Build a social media platform for New England Patriots fans from Denmark featuri
 - Backend: C# with .NET Core 9.0
 
 **Primary Dependencies**:
-- Frontend: Vue 3, Vite, TypeScript, Tailwind CSS, Pinia (state management), Vue Router, TipTap or Quill (WYSIWYG editor)
+- Frontend: Vue 3, Vite, TypeScript, Tailwind CSS, Pinia (state management), Vue Router, TipTap 2.x (WYSIWYG editor)
 - Backend: ASP.NET Core 9 Minimal API, FluentValidation, Azure.Cosmos SDK, BCrypt.Net (password hashing)
 - Testing: Frontend (Vitest, Vue Test Utils), Backend (xUnit, Shouldly, Testcontainers for integration tests)
 
