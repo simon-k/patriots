@@ -14,7 +14,7 @@ Build a social media platform for New England Patriots fans from Denmark featuri
 - Backend: C# with .NET Core 9.0
 
 **Primary Dependencies**:
-- Frontend: Vue 3, Vite, TypeScript, Tailwind CSS, Pinia (state management), Vue Router, TipTap 2.x (WYSIWYG editor)
+- Frontend: Vue 3, Vite, TypeScript, Tailwind CSS, Pinia (state management), Vue Router, Quill (WYSIWYG editor)
 - Backend: ASP.NET Core 9 Minimal API, FluentValidation, Azure.Cosmos SDK, BCrypt.Net (password hashing)
 - Testing: Frontend (Vitest, Vue Test Utils), Backend (xUnit, Shouldly, Testcontainers for integration tests)
 
@@ -285,7 +285,7 @@ No violations detected. All constitutional principles are satisfied by the propo
 
 ### Design Artifacts Reviewed
 
-1. **research.md** - Technology choices documented (TipTap, BCrypt, JWT RS256, Pinia, FluentValidation)
+1. **research.md** - Technology choices documented (Quill, BCrypt, JWT RS256, Pinia, FluentValidation)
 2. **data-model.md** - CosmosDB schema with 4 entities (User, Post, Reply, Reaction)
 3. **contracts/api.openapi.yaml** - REST API specification with 15 endpoints
 4. **quickstart.md** - Developer onboarding guide
@@ -338,7 +338,7 @@ No violations detected. All constitutional principles are satisfied by the propo
 - **Auth**: JWT tokens (RS256, 24-hour expiration) ✅
 - **Validation**: FluentValidation (corrected from initial plan) ✅
 - **Testing**: xUnit + Shouldly (backend), Vitest (frontend) ✅
-- **Editor**: TipTap 2.x (Vue 3 native, research decision) ✅
+- **Editor**: Quill (mature, battle-tested, research decision) ✅
 - **State Management**: Pinia (official Vue 3 store) ✅
 
 **Evidence**: Research.md documents all technology choices, data-model.md uses TypeScript interfaces, OpenAPI spec defines REST API, quickstart.md shows .NET 9 commands

@@ -8,26 +8,26 @@
 
 ### 1. WYSIWYG Editor for Vue 3
 
-**Decision**: **TipTap 2.x**
+**Decision**: **Quill**
 
 **Rationale**:
-- Built specifically for Vue 3 with excellent TypeScript support
-- Headless and extensible - works perfectly with Tailwind CSS styling
+- Battle-tested and highly stable editor with proven track record
+- Excellent documentation and large community support
 - Supports all required formatting (bold, italic, underline, lists, links, text alignment)
-- Built-in HTML sanitization capabilities
-- Character count extension available out-of-the-box
-- Active development and strong community
+- Clean API with straightforward Vue 3 integration via vue3-quill wrapper
+- Built-in modules for toolbar customization
+- Lightweight and performant
 - MIT licensed
 
 **Alternatives Considered**:
-- **Quill**: Mature but not Vue 3 native, requires wrapper, harder to customize with Tailwind
+- **TipTap**: Vue 3 native but newer and less mature, more complex configuration
 - **CKEditor**: Feature-rich but heavyweight, commercial licensing for some features
-- **ProseMirror**: TipTap is built on this, but TipTap provides better Vue integration
+- **ProseMirror**: Lower-level, requires more setup
 
 **Implementation Notes**:
-- Use `@tiptap/vue-3` package
-- Configure character limit extension for 5,000 (posts) and 2,000 (replies)
-- Use `@tiptap/extension-placeholder` for better UX
+- Use `quill` package with `vue3-quill` wrapper for Vue 3 integration
+- Configure character limit with custom module for 5,000 (posts) and 2,000 (replies)
+- Customize toolbar to match Patriots theme with Tailwind CSS
 - Sanitize HTML on backend as defense-in-depth
 
 ### 2. CosmosDB Partition Key Strategy

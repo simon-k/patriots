@@ -160,12 +160,12 @@
 
 ### Frontend - User Story 2
 
-- [ ] T093 [P] [US2] Install TipTap dependencies: @tiptap/vue-3, @tiptap/starter-kit, @tiptap/extension-link, @tiptap/extension-character-count, @tiptap/extension-placeholder
+- [ ] T093 [P] [US2] Install Quill dependencies: quill, vue3-quill, and configure character count module
 - [ ] T094 [P] [US2] Create postService in frontend/src/services/postService.ts with getAllPosts, getPost, createPost, editPost methods
 - [ ] T095 [P] [US2] Create usePosts composable in frontend/src/composables/usePosts.ts for post state management
-- [ ] T096 [P] [US2] Create WysiwygEditor component in frontend/src/components/post/WysiwygEditor.vue with TipTap (bold, italic, underline, lists, links, alignment, character count display)
-- [ ] T097 [US2] Configure WysiwygEditor character limit extension for 5000 chars max
-- [ ] T098 [P] [US2] Create PostCreate component in frontend/src/components/post/PostCreate.vue with WysiwygEditor integration
+- [ ] T096 [P] [US2] Create WysiwygEditor component in frontend/src/components/post/WysiwygEditor.vue with Quill (bold, italic, underline, lists, links, alignment, character count display)
+- [ ] T097 [US2] Configure WysiwygEditor character limit module for 5000 chars max
+- [ ] T098 [P] [US2] Create PostCreate component in frontend/src/components/post/PostCreate.vue with Quill WysiwygEditor integration
 - [ ] T099 [P] [US2] Create PostItem component in frontend/src/components/post/PostItem.vue to display single post with author info
 - [ ] T100 [P] [US2] Create PostList component in frontend/src/components/post/PostList.vue to display feed with infinite scroll
 - [ ] T101 [US2] Create HomeView in frontend/src/views/HomeView.vue with PostList (accessible without authentication)
@@ -203,7 +203,7 @@
 
 - [ ] T118 [P] [US3] Create replyService in frontend/src/services/replyService.ts with getReplies, createReply, editReply methods
 - [ ] T119 [P] [US3] Create useReplies composable in frontend/src/composables/useReplies.ts for reply state management
-- [ ] T120 [P] [US3] Create ReplyCreate component in frontend/src/components/reply/ReplyCreate.vue with WysiwygEditor configured for 2000 char limit
+- [ ] T120 [P] [US3] Create ReplyCreate component in frontend/src/components/reply/ReplyCreate.vue with Quill WysiwygEditor configured for 2000 char limit
 - [ ] T121 [P] [US3] Create ReplyItem component in frontend/src/components/reply/ReplyItem.vue with indentation and thread styling
 - [ ] T122 [P] [US3] Create ReplyList component in frontend/src/components/reply/ReplyList.vue sorted by date (oldest first)
 - [ ] T123 [US3] Update PostDetailView in frontend/src/views/PostDetailView.vue to include ReplyList and ReplyCreate components
