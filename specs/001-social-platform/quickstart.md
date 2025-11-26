@@ -1,7 +1,8 @@
 # Quickstart: Patriots Social Platform
 
-**Last Updated**: 2025-11-25  
+**Last Updated**: 2025-11-26  
 **For**: New developers joining the project
+**Status**: Phase 5 Complete - User Story 3 (Replying to Posts) ✅
 
 ## Overview
 
@@ -73,19 +74,27 @@ dotnet restore
 
 #### Configure Local Secrets
 
-Create `appsettings.Development.json` (not committed to Git):
+Create `src/PatriotsSocial.Api/appsettings.Development.json` (not committed to Git):
 ```json
 {
   "ConnectionStrings": {
-    "CosmosDB": "AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw=="
+    "CosmosDB": "AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==",
+    "AzureBlobStorage": "UseDevelopmentStorage=true"
+  },
+  "CosmosDb": {
+    "DatabaseName": "PatriotsSocial"
   },
   "Jwt": {
-    "SecretKey": "your-local-dev-secret-key-min-32-chars",
+    "SecretKey": "your-local-dev-secret-key-min-32-chars-CHANGEME",
     "Issuer": "https://localhost:5001",
-    "Audience": "https://localhost:5173"
+    "Audience": "https://localhost:5173",
+    "ExpirationHours": 24
   },
-  "AzureStorage": {
-    "ConnectionString": "UseDevelopmentStorage=true"
+  "AzureBlobStorage": {
+    "ContainerName": "profile-images"
+  },
+  "Frontend": {
+    "Url": "https://localhost:5173"
   }
 }
 ```
@@ -110,14 +119,20 @@ Verify emulator is running: Visit https://localhost:8081/_explorer/index.html
 
 #### Run Backend
 
+Navigate to the API project:
+```bash
+cd src/PatriotsSocial.Api
+```
+
 Start the API:
 ```bash
 dotnet run
 ```
 
 Backend should now be running at:
-- HTTPS: `https://localhost:5001`
+- HTTPS: `https://localhost:7001`
 - HTTP: `http://localhost:5000`
+- Swagger UI: `https://localhost:7001/swagger`
 
 Test health check:
 ```bash
@@ -155,11 +170,22 @@ Open your browser and navigate to `http://localhost:5173`
 
 ### 4. Verify Setup
 
-1. **Frontend loads**: You should see the Patriots-themed homepage
-2. **Can register**: Create a test account
-3. **Can login**: Authenticate with test account
-4. **Can create post**: Write a test post
-5. **Backend responds**: Check browser DevTools Network tab for API calls
+1. **Frontend loads**: You should see the Patriots-themed homepage at `http://localhost:5173`
+2. **Backend health check**: Visit `https://localhost:7001/health` (should return `{"status":"healthy","timestamp":"..."}`)
+3. **Swagger docs**: Open `https://localhost:7001/swagger` to see API documentation
+4. **Can register**: 
+   - Navigate to `/register`
+   - Create account with username, email, password
+   - Should redirect to profile page after successful registration
+5. **Can login**: 
+   - Navigate to `/login`
+   - Authenticate with credentials
+   - Should redirect to profile page
+6. **Can view profile**: 
+   - Visit `/profile` (must be logged in)
+   - See user information, edit profile, upload profile picture
+7. **Can logout**: Click logout button, should redirect to login
+8. **Backend responds**: Check browser DevTools Network tab for API calls to `/api/auth/*` and `/api/users/*`
 
 ## Project Structure
 
@@ -180,15 +206,26 @@ patriots/
 │   └── package.json
 │
 ├── backend/                     # .NET Core 9 backend
-│   ├── Api/                    # API endpoints (Minimal API)
-│   ├── Services/               # Business logic services
-│   ├── Repositories/           # Data access layer
-│   ├── Models/                 # Domain models
-│   ├── DTOs/                   # Data Transfer Objects
-│   ├── Validators/             # FluentValidation validators
-│   ├── Middleware/             # Custom middleware
-│   ├── Program.cs              # Application entry point
-│   └── appsettings.json        # Configuration (non-secrets)
+│   ├── src/
+│   │   ├── PatriotsSocial.Api/        # Web API layer
+│   │   │   ├── Controllers/           # MVC Controllers
+│   │   │   ├── Models/                # DTOs (Auth, User, etc.)
+│   │   │   ├── Validators/            # FluentValidation validators
+│   │   │   ├── Filters/               # Global exception filter
+│   │   │   ├── Program.cs             # Application entry point
+│   │   │   └── appsettings.json       # Configuration (non-secrets)
+│   │   ├── PatriotsSocial.Core/       # Business logic layer
+│   │   │   ├── Entities/              # Domain entities (User, Session, etc.)
+│   │   │   ├── Repositories/          # Repository interfaces
+│   │   │   ├── Services/              # Service interfaces & implementations
+│   │   │   └── Common/                # Constants, utilities
+│   │   └── PatriotsSocial.Infrastructure/  # Infrastructure layer
+│   │       ├── CosmosDb/              # CosmosDB repositories
+│   │       ├── Auth/                  # JWT token service
+│   │       └── BlobStorage/           # Azure Blob Storage
+│   └── tests/
+│       ├── PatriotsSocial.Api.Tests/
+│       └── PatriotsSocial.Core.Tests/
 │
 ├── tests/                       # Backend tests
 │   ├── unit/                   # Unit tests (xUnit)
@@ -349,11 +386,11 @@ dotnet publish -c Release -o ./publish
 | File | Purpose |
 |------|---------|
 | `frontend/.env.local` | Frontend environment variables (local) |
-| `backend/appsettings.Development.json` | Backend secrets (local, not committed) |
-| `backend/appsettings.json` | Backend configuration (committed) |
-| `tailwind.config.js` | Tailwind CSS customization (Patriots colors) |
-| `vite.config.ts` | Vite build configuration |
-| `backend/Program.cs` | .NET application configuration |
+| `backend/src/PatriotsSocial.Api/appsettings.Development.json` | Backend secrets (local, not committed) |
+| `backend/src/PatriotsSocial.Api/appsettings.json` | Backend configuration (committed) |
+| `frontend/tailwind.config.js` | Tailwind CSS customization (Patriots colors) |
+| `frontend/vite.config.ts` | Vite build configuration |
+| `backend/src/PatriotsSocial.Api/Program.cs` | .NET application configuration |
 
 ## Patriots Branding Colors
 
@@ -375,13 +412,134 @@ Hex values:
 - **Red**: `#C60C30`
 - **Silver**: `#B0B7BC`
 
+## Current Implementation Status
+
+### ✅ Completed (Phase 1-5)
+
+**Phase 1: Project Setup (T001-T010)**
+- .NET 9 solution with 3 projects (Api, Core, Infrastructure)
+- Vue 3 frontend with TypeScript, Vite, Tailwind CSS
+- Testing infrastructure (xUnit, Vitest)
+- Configuration files and project structure
+
+**Phase 2: Foundation (T011-T040)**
+- CosmosDB configuration and base repositories
+- JWT authentication infrastructure
+- Global exception handling
+- CORS configuration
+- Vue Router with navigation guards
+- Pinia state management
+- Reusable UI components (AppButton, AppInput, AppModal, LoadingSpinner)
+- TypeScript type definitions
+
+**Phase 3: User Story 1 - Authentication (T041-T076)** ✅
+- ✅ User and Session entities
+- ✅ User repository with CosmosDB
+- ✅ Authentication service with BCrypt password hashing
+- ✅ User service with profile management
+- ✅ Image service with Azure Blob Storage (400x400px resize)
+- ✅ DTOs and FluentValidation validators
+- ✅ Auth endpoints: register, login
+- ✅ User endpoints: get profile, update profile, delete account, upload profile picture
+- ✅ Frontend auth services
+- ✅ Login and Register forms
+- ✅ Profile page with edit and picture upload
+- ✅ All routes configured
+
+**Phase 4: User Story 2 - Creating and Reading Posts (T077-T104)** ✅
+- ✅ Post and ReactionCounts entities
+- ✅ Post repository with CosmosDB
+- ✅ Post service with HTML sanitization (Ganss.Xss)
+- ✅ Post DTOs and FluentValidation validators
+- ✅ Post endpoints: GET /api/posts (pagination), POST, GET /api/posts/{postId}, PATCH, DELETE
+- ✅ Quill WYSIWYG editor integration (@vueup/vue-quill)
+- ✅ WysiwygEditor component with character count (5000 max)
+- ✅ PostCreate component with authentication check
+- ✅ PostItem component with author info, edit/delete
+- ✅ PostList component with infinite scroll
+- ✅ HomeView with post feed
+- ✅ PostDetailView for single posts
+- ✅ All routes configured
+
+**Phase 5: User Story 3 - Replying to Posts (T105-T125)** ✅
+- ✅ Reply entity with CosmosDB
+- ✅ Reply repository with partition key /postId
+- ✅ Reply service with HTML sanitization and replyCount increment
+- ✅ Reply DTOs and FluentValidation validators (1-2000 chars)
+- ✅ Reply endpoints: GET /api/posts/{postId}/replies, POST, PATCH, DELETE
+- ✅ replyService and useReplies composable
+- ✅ ReplyCreate component with 2000 char limit
+- ✅ ReplyItem component with author info, edit/delete
+- ✅ ReplyList component sorted by date (oldest first)
+- ✅ PostDetailView integrated with reply functionality
+- ✅ "Login to reply" conditional rendering
+
+### ✅ User Story 4 - Reactions (T126-T145) - COMPLETE
+
+**Completed Features:**
+- ✅ Reaction entity with ReactionType enum (Like, Love, Celebrate, Insightful)
+- ✅ Toggle-based reaction system (click same = remove, click different = change)
+- ✅ Reaction CRUD endpoints for posts and replies
+- ✅ ReactionPicker component with 4 emoji buttons
+- ✅ ReactionCounts component to display grouped counts
+- ✅ Optimistic UI updates in useReactions composable
+- ✅ "Login to react" conditional rendering
+- ✅ Eventual consistency for reaction count updates
+
+### ✅ User Story 5 - Patriots Branding (T146-T157) - COMPLETE
+
+**Completed Features:**
+- ✅ Patriots color scheme verified (#002244 Navy, #C60C30 Red, #B0B7BC Silver)
+- ✅ AppButton using Patriots colors (primary=red, secondary=navy)
+- ✅ AppInput with Patriots focus states and validation
+- ✅ App.vue header with navy background and Patriots branding
+- ✅ LoginForm and RegisterForm with Patriots colors
+- ✅ PostItem and ReplyItem with Patriots borders and hover states
+- ✅ ReactionPicker with Patriots-themed active states
+- ✅ Responsive breakpoints verified (mobile/tablet/desktop)
+- ✅ Touch targets minimum 44x44px on mobile viewports
+
+### ✅ Phase 8 - Polish & Production Readiness (Partial) - IN PROGRESS
+
+**Completed Features:**
+- ✅ Health check endpoint (GET /api/health)
+- ✅ Backend Dockerfile with multi-stage build
+- ✅ Frontend Dockerfile with nginx and security headers
+- ✅ README.md updated with architecture and deployment
+- ✅ Accessibility improvements (ARIA labels, skip links, semantic HTML)
+- ✅ Performance optimization (lazy routes, code splitting)
+- ✅ Security hardening (CSP headers, HTML sanitization)
+- ✅ Code review completed (DRY principles, Patriots branding)
+
+**Remaining Tasks:**
+- ⏳ Password reset workflow (T159-T162)
+- ⏳ Rate limiting middleware (T163)
+- ⏳ Content moderation (T164)
+- ⏳ Pagination improvements (T165)
+- ⏳ Azure Bicep templates (T166)
+- ⏳ CI/CD workflows (T167-T168)
+- ⏳ Documentation (JSDoc/XML comments) (T177)
+- ⏳ End-to-end testing (T178)
+
+### 🚧 Next: Complete Phase 8 Polish Tasks
+
+**Upcoming Features:**
+- Password reset email workflow
+- Rate limiting and spam prevention
+- Content moderation and profanity filtering
+- Azure infrastructure templates
+- Automated CI/CD pipelines
+- Comprehensive documentation
+- End-to-end testing
+
 ## Next Steps
 
 1. **Read the specification**: `specs/001-social-platform/spec.md`
 2. **Review data model**: `specs/001-social-platform/data-model.md`
-3. **Explore API contract**: `specs/001-social-platform/contracts/api.openapi.yaml`
-4. **Check constitution**: `.specify/memory/constitution.md` (project principles)
-5. **Start building**: Pick a task and follow the development workflow above
+3. **Review tasks**: `specs/001-social-platform/tasks.md`
+4. **Explore API contract**: `specs/001-social-platform/contracts/api.openapi.yaml`
+5. **Check constitution**: `.specify/memory/constitution.md` (project principles)
+6. **Start building**: Pick a task from Phase 8 and follow the development workflow above
 
 ## Getting Help
 

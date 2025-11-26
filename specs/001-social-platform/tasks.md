@@ -19,16 +19,16 @@
 
 **Purpose**: Project initialization and basic structure
 
-- [ ] T001 Create root project structure with backend/, frontend/, infrastructure/, tests/ directories
-- [ ] T002 [P] Initialize .NET 9 solution in backend/ with PatriotsSocial.Api, PatriotsSocial.Core, PatriotsSocial.Infrastructure projects
-- [ ] T003 [P] Initialize Vue 3 + TypeScript + Vite project in frontend/ with npm dependencies
-- [ ] T004 [P] Configure Tailwind CSS in frontend/tailwind.config.js with Patriots colors (#002244 navy, #C60C30 red, #B0B7BC silver)
-- [ ] T005 [P] Setup ESLint and Prettier in frontend/ for code quality
-- [ ] T006 [P] Setup .NET analyzers and EditorConfig in backend/ for code formatting
-- [ ] T007 [P] Create .gitignore for Node.js, .NET, and Azure artifacts
-- [ ] T008 [P] Create backend/appsettings.json with placeholders (no secrets)
-- [ ] T009 [P] Create frontend/.env.example with VITE_API_BASE_URL placeholder
-- [ ] T010 Add README.md at repository root with project overview and quick links to quickstart.md
+- [X] T001 Create root project structure with backend/, frontend/, infrastructure/, tests/ directories
+- [X] T002 [P] Initialize .NET 9 solution in backend/ with PatriotsSocial.Api, PatriotsSocial.Core, PatriotsSocial.Infrastructure projects
+- [X] T003 [P] Initialize Vue 3 + TypeScript + Vite project in frontend/ with npm dependencies
+- [X] T004 [P] Configure Tailwind CSS in frontend/tailwind.config.js with Patriots colors (#002244 navy, #C60C30 red, #B0B7BC silver)
+- [X] T005 [P] Setup ESLint and Prettier in frontend/ for code quality
+- [X] T006 [P] Setup .NET analyzers and EditorConfig in backend/ for code formatting
+- [X] T007 [P] Create .gitignore for Node.js, .NET, and Azure artifacts
+- [X] T008 [P] Create backend/appsettings.json with placeholders (no secrets)
+- [X] T009 [P] Create frontend/.env.example with VITE_API_BASE_URL placeholder
+- [X] T010 Add README.md at repository root with project overview and quick links to quickstart.md
 
 ---
 
@@ -40,42 +40,42 @@
 
 ### Backend Foundation
 
-- [ ] T011 Configure CosmosDB connection in backend/src/PatriotsSocial.Infrastructure/CosmosDb/CosmosDbConfig.cs
-- [ ] T012 [P] Create base entity interface IEntity in backend/src/PatriotsSocial.Core/Entities/IEntity.cs
-- [ ] T013 [P] Create base repository interface IRepository<T> in backend/src/PatriotsSocial.Core/Repositories/IRepository.cs
-- [ ] T014 [P] Implement generic CosmosDB repository BaseCosmosRepository<T> in backend/src/PatriotsSocial.Infrastructure/CosmosDb/BaseCosmosRepository.cs
-- [ ] T015 Configure dependency injection in backend/src/PatriotsSocial.Api/Program.cs for repositories and services
-- [ ] T016 [P] Implement global exception filter in backend/src/PatriotsSocial.Api/Filters/GlobalExceptionFilter.cs
-- [ ] T017 [P] Create ErrorResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/ErrorResponse.cs
-- [ ] T018 [P] Configure CORS in backend/src/PatriotsSocial.Api/Program.cs to allow frontend origin
-- [ ] T019 [P] Setup JWT authentication middleware in backend/src/PatriotsSocial.Infrastructure/Auth/JwtTokenService.cs
-- [ ] T020 Configure JWT authentication in backend/src/PatriotsSocial.Api/Program.cs with bearer token validation
-- [ ] T021 [P] Create constants file in backend/src/PatriotsSocial.Core/Common/Constants.cs for Patriots colors, limits (5000/2000 chars), file size (5MB)
-- [ ] T022 [P] Setup Application Insights in backend/src/PatriotsSocial.Api/Program.cs for logging and monitoring
+- [X] T011 Configure CosmosDB connection in backend/src/PatriotsSocial.Infrastructure/CosmosDb/CosmosDbConfig.cs
+- [X] T012 [P] Create base entity interface IEntity in backend/src/PatriotsSocial.Core/Entities/IEntity.cs
+- [X] T013 [P] Create base repository interface IRepository<T> in backend/src/PatriotsSocial.Core/Repositories/IRepository.cs
+- [X] T014 [P] Implement generic CosmosDB repository BaseCosmosRepository<T> in backend/src/PatriotsSocial.Infrastructure/CosmosDb/BaseCosmosRepository.cs
+- [X] T015 Configure dependency injection in backend/src/PatriotsSocial.Api/Program.cs for repositories and services
+- [X] T016 [P] Implement global exception filter in backend/src/PatriotsSocial.Api/Filters/GlobalExceptionFilter.cs
+- [X] T017 [P] Create ErrorResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/ErrorResponse.cs
+- [X] T018 [P] Configure CORS in backend/src/PatriotsSocial.Api/Program.cs to allow frontend origin
+- [X] T019 [P] Setup JWT authentication middleware in backend/src/PatriotsSocial.Infrastructure/Auth/JwtTokenService.cs
+- [X] T020 Configure JWT authentication in backend/src/PatriotsSocial.Api/Program.cs with bearer token validation
+- [X] T021 [P] Create constants file in backend/src/PatriotsSocial.Core/Common/Constants.cs for Patriots colors, limits (5000/2000 chars), file size (5MB)
+- [X] T022 [P] Setup Application Insights in backend/src/PatriotsSocial.Api/Program.cs for logging and monitoring
 
 ### Frontend Foundation
 
-- [ ] T023 Configure Axios instance in frontend/src/services/api.ts with base URL and auth interceptors
-- [ ] T024 [P] Setup Vue Router in frontend/src/router/index.ts with placeholder routes
-- [ ] T025 [P] Create Pinia store for auth in frontend/src/stores/auth.ts with token and user state
-- [ ] T026 [P] Create auth composable in frontend/src/composables/useAuth.ts
-- [ ] T027 [P] Create TypeScript types for User in frontend/src/types/user.ts
-- [ ] T028 [P] Create TypeScript types for Post in frontend/src/types/post.ts
-- [ ] T029 [P] Create TypeScript types for Reply in frontend/src/types/reply.ts
-- [ ] T030 [P] Create TypeScript types for Reaction in frontend/src/types/reaction.ts
-- [ ] T031 [P] Create reusable AppButton component in frontend/src/components/common/AppButton.vue with Patriots styling
-- [ ] T032 [P] Create reusable AppInput component in frontend/src/components/common/AppInput.vue with validation states
-- [ ] T033 [P] Create reusable AppModal component in frontend/src/components/common/AppModal.vue
-- [ ] T034 [P] Create LoadingSpinner component in frontend/src/components/common/LoadingSpinner.vue with Patriots colors
-- [ ] T035 Create App.vue root component with Patriots-themed header/footer navigation
-- [ ] T036 Configure route guards in frontend/src/router/index.ts to protect authenticated routes
+- [X] T023 Configure Axios instance in frontend/src/services/api.ts with base URL and auth interceptors
+- [X] T024 [P] Setup Vue Router in frontend/src/router/index.ts with placeholder routes
+- [X] T025 [P] Create Pinia store for auth in frontend/src/stores/auth.ts with token and user state
+- [X] T026 [P] Create auth composable in frontend/src/composables/useAuth.ts
+- [X] T027 [P] Create TypeScript types for User in frontend/src/types/user.ts
+- [X] T028 [P] Create TypeScript types for Post in frontend/src/types/post.ts
+- [X] T029 [P] Create TypeScript types for Reply in frontend/src/types/reply.ts
+- [X] T030 [P] Create TypeScript types for Reaction in frontend/src/types/reaction.ts
+- [X] T031 [P] Create reusable AppButton component in frontend/src/components/common/AppButton.vue with Patriots styling
+- [X] T032 [P] Create reusable AppInput component in frontend/src/components/common/AppInput.vue with validation states
+- [X] T033 [P] Create reusable AppModal component in frontend/src/components/common/AppModal.vue
+- [X] T034 [P] Create LoadingSpinner component in frontend/src/components/common/LoadingSpinner.vue with Patriots colors
+- [X] T035 Create App.vue root component with Patriots-themed header/footer navigation
+- [X] T036 Configure route guards in frontend/src/router/index.ts to protect authenticated routes
 
 ### Testing Infrastructure
 
-- [ ] T037 [P] Setup Vitest configuration in frontend/vite.config.ts
-- [ ] T038 [P] Setup xUnit test projects in tests/PatriotsSocial.Api.Tests and tests/PatriotsSocial.Core.Tests
-- [ ] T039 [P] Configure Testcontainers for CosmosDB emulator in tests/PatriotsSocial.Api.Tests/TestFixtures/
-- [ ] T040 [P] Create test utilities and helpers in tests/PatriotsSocial.Core.Tests/Helpers/
+- [X] T037 [P] Setup Vitest configuration in frontend/vite.config.ts
+- [X] T038 [P] Setup xUnit test projects in tests/PatriotsSocial.Api.Tests and tests/PatriotsSocial.Core.Tests
+- [X] T039 [P] Configure Testcontainers for CosmosDB emulator in tests/PatriotsSocial.Api.Tests/TestFixtures/
+- [X] T040 [P] Create test utilities and helpers in tests/PatriotsSocial.Core.Tests/Helpers/
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -89,45 +89,45 @@
 
 ### Backend - User Story 1
 
-- [ ] T041 [P] [US1] Create User entity in backend/src/PatriotsSocial.Core/Entities/User.cs (id, email, username, passwordHash, profilePictureUrl, bio, createdAt, updatedAt, isDeleted, deletedAt)
-- [ ] T042 [P] [US1] Create Session entity in backend/src/PatriotsSocial.Core/Entities/Session.cs (id, userId, token, expiresAt, createdAt)
-- [ ] T043 [P] [US1] Create IUserRepository interface in backend/src/PatriotsSocial.Core/Repositories/IUserRepository.cs
-- [ ] T044 [US1] Implement UserRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/UserRepository.cs with partition key /id
-- [ ] T045 [P] [US1] Create IAuthService interface in backend/src/PatriotsSocial.Core/Services/IAuthService.cs
-- [ ] T046 [P] [US1] Create IUserService interface in backend/src/PatriotsSocial.Core/Services/IUserService.cs
-- [ ] T047 [P] [US1] Create IImageService interface in backend/src/PatriotsSocial.Core/Services/IImageService.cs
-- [ ] T048 [US1] Implement AuthService in backend/src/PatriotsSocial.Core/Services/AuthService.cs with BCrypt password hashing
-- [ ] T049 [US1] Implement UserService in backend/src/PatriotsSocial.Core/Services/UserService.cs
-- [ ] T050 [US1] Implement AzureBlobImageService in backend/src/PatriotsSocial.Infrastructure/BlobStorage/AzureBlobImageService.cs for profile picture upload and 400x400px resize
-- [ ] T051 [P] [US1] Create RegisterRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/RegisterRequest.cs
-- [ ] T052 [P] [US1] Create LoginRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/LoginRequest.cs
-- [ ] T053 [P] [US1] Create UpdateProfileRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/UpdateProfileRequest.cs
-- [ ] T054 [P] [US1] Create AuthResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/AuthResponse.cs
-- [ ] T055 [P] [US1] Create UserProfile DTO in backend/src/PatriotsSocial.Api/Models/Responses/UserProfile.cs
-- [ ] T056 [P] [US1] Create RegisterRequestValidator in backend/src/PatriotsSocial.Api/Validators/RegisterRequestValidator.cs (email format, username 3-20 chars alphanumeric+underscore, password min 8 chars)
-- [ ] T057 [P] [US1] Create LoginRequestValidator in backend/src/PatriotsSocial.Api/Validators/LoginRequestValidator.cs
-- [ ] T058 [P] [US1] Create UpdateProfileRequestValidator in backend/src/PatriotsSocial.Api/Validators/UpdateProfileRequestValidator.cs (bio max 500 chars)
-- [ ] T059 [US1] Implement POST /api/auth/register endpoint in backend/src/PatriotsSocial.Api/Endpoints/AuthEndpoints.cs
-- [ ] T060 [US1] Implement POST /api/auth/login endpoint in backend/src/PatriotsSocial.Api/Endpoints/AuthEndpoints.cs
-- [ ] T061 [US1] Implement GET /api/users/me endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs
-- [ ] T062 [US1] Implement PATCH /api/users/me endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs
-- [ ] T063 [US1] Implement DELETE /api/users/me endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs (soft delete with isDeleted flag)
-- [ ] T064 [US1] Implement POST /api/users/me/profile-picture endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs with 5MB limit validation
+- [X] T041 [P] [US1] Create User entity in backend/src/PatriotsSocial.Core/Entities/User.cs (id, email, username, passwordHash, profilePictureUrl, bio, createdAt, updatedAt, isDeleted, deletedAt)
+- [X] T042 [P] [US1] Create Session entity in backend/src/PatriotsSocial.Core/Entities/Session.cs (id, userId, token, expiresAt, createdAt)
+- [X] T043 [P] [US1] Create IUserRepository interface in backend/src/PatriotsSocial.Core/Repositories/IUserRepository.cs
+- [X] T044 [US1] Implement UserRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/UserRepository.cs with partition key /id
+- [X] T045 [P] [US1] Create IAuthService interface in backend/src/PatriotsSocial.Core/Services/IAuthService.cs
+- [X] T046 [P] [US1] Create IUserService interface in backend/src/PatriotsSocial.Core/Services/IUserService.cs
+- [X] T047 [P] [US1] Create IImageService interface in backend/src/PatriotsSocial.Core/Services/IImageService.cs
+- [X] T048 [US1] Implement AuthService in backend/src/PatriotsSocial.Core/Services/AuthService.cs with BCrypt password hashing
+- [X] T049 [US1] Implement UserService in backend/src/PatriotsSocial.Core/Services/UserService.cs
+- [X] T050 [US1] Implement AzureBlobImageService in backend/src/PatriotsSocial.Infrastructure/BlobStorage/AzureBlobImageService.cs for profile picture upload and 400x400px resize
+- [X] T051 [P] [US1] Create RegisterRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/RegisterRequest.cs
+- [X] T052 [P] [US1] Create LoginRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/LoginRequest.cs
+- [X] T053 [P] [US1] Create UpdateProfileRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/UpdateProfileRequest.cs
+- [X] T054 [P] [US1] Create AuthResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/AuthResponse.cs
+- [X] T055 [P] [US1] Create UserProfile DTO in backend/src/PatriotsSocial.Api/Models/Responses/UserProfile.cs
+- [X] T056 [P] [US1] Create RegisterRequestValidator in backend/src/PatriotsSocial.Api/Validators/RegisterRequestValidator.cs (email format, username 3-20 chars alphanumeric+underscore, password min 8 chars)
+- [X] T057 [P] [US1] Create LoginRequestValidator in backend/src/PatriotsSocial.Api/Validators/LoginRequestValidator.cs
+- [X] T058 [P] [US1] Create UpdateProfileRequestValidator in backend/src/PatriotsSocial.Api/Validators/UpdateProfileRequestValidator.cs (bio max 500 chars)
+- [X] T059 [US1] Implement POST /api/auth/register endpoint in backend/src/PatriotsSocial.Api/Endpoints/AuthEndpoints.cs
+- [X] T060 [US1] Implement POST /api/auth/login endpoint in backend/src/PatriotsSocial.Api/Endpoints/AuthEndpoints.cs
+- [X] T061 [US1] Implement GET /api/users/me endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs
+- [X] T062 [US1] Implement PATCH /api/users/me endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs
+- [X] T063 [US1] Implement DELETE /api/users/me endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs (soft delete with isDeleted flag)
+- [X] T064 [US1] Implement POST /api/users/me/profile-picture endpoint in backend/src/PatriotsSocial.Api/Endpoints/UserEndpoints.cs with 5MB limit validation
 
 ### Frontend - User Story 1
 
-- [ ] T065 [P] [US1] Create authService in frontend/src/services/authService.ts with register, login, logout methods
-- [ ] T066 [P] [US1] Create userService in frontend/src/services/userService.ts with getProfile, updateProfile, deleteAccount, uploadProfilePicture methods
-- [ ] T067 [US1] Update auth store in frontend/src/stores/auth.ts with login, logout, register actions
-- [ ] T068 [P] [US1] Create LoginForm component in frontend/src/components/auth/LoginForm.vue with email/password inputs and validation
-- [ ] T069 [P] [US1] Create RegisterForm component in frontend/src/components/auth/RegisterForm.vue with username/email/password/profile picture inputs
-- [ ] T070 [P] [US1] Create ProfileCard component in frontend/src/components/user/ProfileCard.vue to display user profile
-- [ ] T071 [P] [US1] Create ProfileEdit component in frontend/src/components/user/ProfileEdit.vue for editing bio and username
-- [ ] T072 [P] [US1] Create ProfilePictureUpload component in frontend/src/components/user/ProfilePictureUpload.vue with 5MB client-side validation and preview
-- [ ] T073 [US1] Create LoginView in frontend/src/views/LoginView.vue
-- [ ] T074 [US1] Create RegisterView in frontend/src/views/RegisterView.vue
-- [ ] T075 [US1] Create ProfileView in frontend/src/views/ProfileView.vue
-- [ ] T076 [US1] Add routes for /login, /register, /profile in frontend/src/router/index.ts
+- [X] T065 [P] [US1] Create authService in frontend/src/services/authService.ts with register, login, logout methods
+- [X] T066 [P] [US1] Create userService in frontend/src/services/userService.ts with getProfile, updateProfile, deleteAccount, uploadProfilePicture methods
+- [X] T067 [US1] Update auth store in frontend/src/stores/auth.ts with login, logout, register actions
+- [X] T068 [P] [US1] Create LoginForm component in frontend/src/components/auth/LoginForm.vue with email/password inputs and validation
+- [X] T069 [P] [US1] Create RegisterForm component in frontend/src/components/auth/RegisterForm.vue with username/email/password/profile picture inputs
+- [X] T070 [P] [US1] Create ProfileCard component in frontend/src/components/user/ProfileCard.vue to display user profile
+- [X] T071 [P] [US1] Create ProfileEdit component in frontend/src/components/user/ProfileEdit.vue for editing bio and username
+- [X] T072 [P] [US1] Create ProfilePictureUpload component in frontend/src/components/user/ProfilePictureUpload.vue with 5MB client-side validation and preview
+- [X] T073 [US1] Create LoginView in frontend/src/views/LoginView.vue
+- [X] T074 [US1] Create RegisterView in frontend/src/views/RegisterView.vue
+- [X] T075 [US1] Create ProfileView in frontend/src/views/ProfileView.vue
+- [X] T076 [US1] Add routes for /login, /register, /profile in frontend/src/router/index.ts
 
 **Checkpoint**: User Story 1 complete - users can register, login, manage profiles, and delete accounts
 
@@ -141,37 +141,37 @@
 
 ### Backend - User Story 2
 
-- [ ] T077 [P] [US2] Create Post entity in backend/src/PatriotsSocial.Core/Entities/Post.cs (id, authorId, authorUsername, content, createdAt, updatedAt, isEdited, replyCount, reactionCounts)
-- [ ] T078 [P] [US2] Create ReactionCounts value object in backend/src/PatriotsSocial.Core/Entities/ReactionCounts.cs (like, love, celebrate, insightful counts)
-- [ ] T079 [P] [US2] Create IPostRepository interface in backend/src/PatriotsSocial.Core/Repositories/IPostRepository.cs
-- [ ] T080 [US2] Implement PostRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/PostRepository.cs with partition key /id and composite index on createdAt
-- [ ] T081 [P] [US2] Create IPostService interface in backend/src/PatriotsSocial.Core/Services/IPostService.cs
-- [ ] T082 [US2] Implement PostService in backend/src/PatriotsSocial.Core/Services/IPostService.cs with HTML sanitization
-- [ ] T083 [P] [US2] Create CreatePostRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/CreatePostRequest.cs
-- [ ] T084 [P] [US2] Create EditPostRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/EditPostRequest.cs
-- [ ] T085 [P] [US2] Create PostResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/PostResponse.cs
-- [ ] T086 [P] [US2] Create PostListResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/PostListResponse.cs with continuationToken
-- [ ] T087 [P] [US2] Create CreatePostRequestValidator in backend/src/PatriotsSocial.Api/Validators/CreatePostRequestValidator.cs (content 1-5000 chars)
-- [ ] T088 [P] [US2] Create EditPostRequestValidator in backend/src/PatriotsSocial.Api/Validators/EditPostRequestValidator.cs
-- [ ] T089 [US2] Implement GET /api/posts endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (public access, pagination with limit and continuationToken)
-- [ ] T090 [US2] Implement POST /api/posts endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (authenticated only)
-- [ ] T091 [US2] Implement GET /api/posts/{postId} endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (public access)
-- [ ] T092 [US2] Implement PATCH /api/posts/{postId} endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (author only, sets isEdited flag)
+- [X] T077 [P] [US2] Create Post entity in backend/src/PatriotsSocial.Core/Entities/Post.cs (id, authorId, authorUsername, content, createdAt, updatedAt, isEdited, replyCount, reactionCounts)
+- [X] T078 [P] [US2] Create ReactionCounts value object in backend/src/PatriotsSocial.Core/Entities/ReactionCounts.cs (like, love, celebrate, insightful counts)
+- [X] T079 [P] [US2] Create IPostRepository interface in backend/src/PatriotsSocial.Core/Repositories/IPostRepository.cs
+- [X] T080 [US2] Implement PostRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/PostRepository.cs with partition key /id and composite index on createdAt
+- [X] T081 [P] [US2] Create IPostService interface in backend/src/PatriotsSocial.Core/Services/IPostService.cs
+- [X] T082 [US2] Implement PostService in backend/src/PatriotsSocial.Core/Services/IPostService.cs with HTML sanitization
+- [X] T083 [P] [US2] Create CreatePostRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/CreatePostRequest.cs
+- [X] T084 [P] [US2] Create EditPostRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/EditPostRequest.cs
+- [X] T085 [P] [US2] Create PostResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/PostResponse.cs
+- [X] T086 [P] [US2] Create PostListResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/PostListResponse.cs with continuationToken
+- [X] T087 [P] [US2] Create CreatePostRequestValidator in backend/src/PatriotsSocial.Api/Validators/CreatePostRequestValidator.cs (content 1-5000 chars)
+- [X] T088 [P] [US2] Create EditPostRequestValidator in backend/src/PatriotsSocial.Api/Validators/EditPostRequestValidator.cs
+- [X] T089 [US2] Implement GET /api/posts endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (public access, pagination with limit and continuationToken)
+- [X] T090 [US2] Implement POST /api/posts endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (authenticated only)
+- [X] T091 [US2] Implement GET /api/posts/{postId} endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (public access)
+- [X] T092 [US2] Implement PATCH /api/posts/{postId} endpoint in backend/src/PatriotsSocial.Api/Endpoints/PostEndpoints.cs (author only, sets isEdited flag)
 
 ### Frontend - User Story 2
 
-- [ ] T093 [P] [US2] Install Quill dependencies: quill, vue3-quill, and configure character count module
-- [ ] T094 [P] [US2] Create postService in frontend/src/services/postService.ts with getAllPosts, getPost, createPost, editPost methods
-- [ ] T095 [P] [US2] Create usePosts composable in frontend/src/composables/usePosts.ts for post state management
-- [ ] T096 [P] [US2] Create WysiwygEditor component in frontend/src/components/post/WysiwygEditor.vue with Quill (bold, italic, underline, lists, links, alignment, character count display)
-- [ ] T097 [US2] Configure WysiwygEditor character limit module for 5000 chars max
-- [ ] T098 [P] [US2] Create PostCreate component in frontend/src/components/post/PostCreate.vue with Quill WysiwygEditor integration
-- [ ] T099 [P] [US2] Create PostItem component in frontend/src/components/post/PostItem.vue to display single post with author info
-- [ ] T100 [P] [US2] Create PostList component in frontend/src/components/post/PostList.vue to display feed with infinite scroll
-- [ ] T101 [US2] Create HomeView in frontend/src/views/HomeView.vue with PostList (accessible without authentication)
-- [ ] T102 [US2] Create PostDetailView in frontend/src/views/PostDetailView.vue for single post view
-- [ ] T103 [US2] Add routes for /, /posts/:postId in frontend/src/router/index.ts
-- [ ] T104 [US2] Add conditional rendering in PostCreate to show "Login to post" prompt for unauthenticated users
+- [X] T093 [P] [US2] Install Quill dependencies: quill, vue3-quill, and configure character count module
+- [X] T094 [P] [US2] Create postService in frontend/src/services/postService.ts with getAllPosts, getPost, createPost, editPost methods
+- [X] T095 [P] [US2] Create usePosts composable in frontend/src/composables/usePosts.ts for post state management
+- [X] T096 [P] [US2] Create WysiwygEditor component in frontend/src/components/post/WysiwygEditor.vue with Quill (bold, italic, underline, lists, links, alignment, character count display)
+- [X] T097 [US2] Configure WysiwygEditor character limit module for 5000 chars max
+- [X] T098 [P] [US2] Create PostCreate component in frontend/src/components/post/PostCreate.vue with Quill WysiwygEditor integration
+- [X] T099 [P] [US2] Create PostItem component in frontend/src/components/post/PostItem.vue to display single post with author info
+- [X] T100 [P] [US2] Create PostList component in frontend/src/components/post/PostList.vue to display feed with infinite scroll
+- [X] T101 [US2] Create HomeView in frontend/src/views/HomeView.vue with PostList (accessible without authentication)
+- [X] T102 [US2] Create PostDetailView in frontend/src/views/PostDetailView.vue for single post view
+- [X] T103 [US2] Add routes for /, /posts/:postId in frontend/src/router/index.ts
+- [X] T104 [US2] Add conditional rendering in PostCreate to show "Login to post" prompt for unauthenticated users
 
 **Checkpoint**: User Story 2 complete - visitors can view posts, authenticated users can create and edit formatted posts
 
@@ -185,30 +185,30 @@
 
 ### Backend - User Story 3
 
-- [ ] T105 [P] [US3] Create Reply entity in backend/src/PatriotsSocial.Core/Entities/Reply.cs (id, postId, authorId, authorUsername, content, createdAt, updatedAt, isEdited, reactionCounts)
-- [ ] T106 [P] [US3] Create IReplyRepository interface in backend/src/PatriotsSocial.Core/Repositories/IReplyRepository.cs
-- [ ] T107 [US3] Implement ReplyRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/ReplyRepository.cs with partition key /postId and index on createdAt
-- [ ] T108 [P] [US3] Create IReplyService interface in backend/src/PatriotsSocial.Core/Services/IReplyService.cs
-- [ ] T109 [US3] Implement ReplyService in backend/src/PatriotsSocial.Core/Services/ReplyService.cs with HTML sanitization and post.replyCount increment logic
-- [ ] T110 [P] [US3] Create CreateReplyRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/CreateReplyRequest.cs
-- [ ] T111 [P] [US3] Create EditReplyRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/EditReplyRequest.cs
-- [ ] T112 [P] [US3] Create ReplyResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/ReplyResponse.cs
-- [ ] T113 [P] [US3] Create CreateReplyRequestValidator in backend/src/PatriotsSocial.Api/Validators/CreateReplyRequestValidator.cs (content 1-2000 chars)
-- [ ] T114 [P] [US3] Create EditReplyRequestValidator in backend/src/PatriotsSocial.Api/Validators/EditReplyRequestValidator.cs
-- [ ] T115 [US3] Implement GET /api/posts/{postId}/replies endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReplyEndpoints.cs (public access, sorted by createdAt ascending)
-- [ ] T116 [US3] Implement POST /api/posts/{postId}/replies endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReplyEndpoints.cs (authenticated only, increments parent post replyCount)
-- [ ] T117 [US3] Implement PATCH /api/replies/{replyId} endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReplyEndpoints.cs (author only, sets isEdited flag)
+- [X] T105 [P] [US3] Create Reply entity in backend/src/PatriotsSocial.Core/Entities/Reply.cs (id, postId, authorId, authorUsername, content, createdAt, updatedAt, isEdited, reactionCounts)
+- [X] T106 [P] [US3] Create IReplyRepository interface in backend/src/PatriotsSocial.Core/Repositories/IReplyRepository.cs
+- [X] T107 [US3] Implement ReplyRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/ReplyRepository.cs with partition key /postId and index on createdAt
+- [X] T108 [P] [US3] Create IReplyService interface in backend/src/PatriotsSocial.Core/Services/IReplyService.cs
+- [X] T109 [US3] Implement ReplyService in backend/src/PatriotsSocial.Core/Services/ReplyService.cs with HTML sanitization and post.replyCount increment logic
+- [X] T110 [P] [US3] Create CreateReplyRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/CreateReplyRequest.cs
+- [X] T111 [P] [US3] Create EditReplyRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/EditReplyRequest.cs
+- [X] T112 [P] [US3] Create ReplyResponse DTO in backend/src/PatriotsSocial.Api/Models/Responses/ReplyResponse.cs
+- [X] T113 [P] [US3] Create CreateReplyRequestValidator in backend/src/PatriotsSocial.Api/Validators/CreateReplyRequestValidator.cs (content 1-2000 chars)
+- [X] T114 [P] [US3] Create EditReplyRequestValidator in backend/src/PatriotsSocial.Api/Validators/EditReplyRequestValidator.cs
+- [X] T115 [US3] Implement GET /api/posts/{postId}/replies endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReplyEndpoints.cs (public access, sorted by createdAt ascending)
+- [X] T116 [US3] Implement POST /api/posts/{postId}/replies endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReplyEndpoints.cs (authenticated only, increments parent post replyCount)
+- [X] T117 [US3] Implement PATCH /api/replies/{replyId} endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReplyEndpoints.cs (author only, sets isEdited flag)
 
 ### Frontend - User Story 3
 
-- [ ] T118 [P] [US3] Create replyService in frontend/src/services/replyService.ts with getReplies, createReply, editReply methods
-- [ ] T119 [P] [US3] Create useReplies composable in frontend/src/composables/useReplies.ts for reply state management
-- [ ] T120 [P] [US3] Create ReplyCreate component in frontend/src/components/reply/ReplyCreate.vue with Quill WysiwygEditor configured for 2000 char limit
-- [ ] T121 [P] [US3] Create ReplyItem component in frontend/src/components/reply/ReplyItem.vue with indentation and thread styling
-- [ ] T122 [P] [US3] Create ReplyList component in frontend/src/components/reply/ReplyList.vue sorted by date (oldest first)
-- [ ] T123 [US3] Update PostDetailView in frontend/src/views/PostDetailView.vue to include ReplyList and ReplyCreate components
-- [ ] T124 [US3] Add conditional rendering in ReplyCreate to show "Login to reply" prompt for unauthenticated users
-- [ ] T125 [US3] Update PostItem component to display replyCount and link to PostDetailView
+- [X] T118 [P] [US3] Create replyService in frontend/src/services/replyService.ts with getReplies, createReply, editReply methods
+- [X] T119 [P] [US3] Create useReplies composable in frontend/src/composables/useReplies.ts for reply state management
+- [X] T120 [P] [US3] Create ReplyCreate component in frontend/src/components/reply/ReplyCreate.vue with Quill WysiwygEditor configured for 2000 char limit
+- [X] T121 [P] [US3] Create ReplyItem component in frontend/src/components/reply/ReplyItem.vue with indentation and thread styling
+- [X] T122 [P] [US3] Create ReplyList component in frontend/src/components/reply/ReplyList.vue sorted by date (oldest first)
+- [X] T123 [US3] Update PostDetailView in frontend/src/views/PostDetailView.vue to include ReplyList and ReplyCreate components
+- [X] T124 [US3] Add conditional rendering in ReplyCreate to show "Login to reply" prompt for unauthenticated users
+- [X] T125 [US3] Update PostItem component to display replyCount and link to PostDetailView
 
 **Checkpoint**: User Story 3 complete - visitors can view threaded conversations, authenticated users can reply to posts
 
@@ -222,29 +222,29 @@
 
 ### Backend - User Story 4
 
-- [ ] T126 [P] [US4] Create Reaction entity in backend/src/PatriotsSocial.Core/Entities/Reaction.cs (id, targetId, targetType enum [post|reply], userId, reactionType enum [like|love|celebrate|insightful], createdAt)
-- [ ] T127 [P] [US4] Create IReactionRepository interface in backend/src/PatriotsSocial.Core/Repositories/IReactionRepository.cs
-- [ ] T128 [US4] Implement ReactionRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/ReactionRepository.cs with partition key /targetId and composite index (targetId, userId)
-- [ ] T129 [P] [US4] Create IReactionService interface in backend/src/PatriotsSocial.Core/Services/IReactionService.cs
-- [ ] T130 [US4] Implement ReactionService in backend/src/PatriotsSocial.Core/Services/ReactionService.cs with target.reactionCounts update logic (eventual consistency)
-- [ ] T131 [P] [US4] Create AddReactionRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/AddReactionRequest.cs
-- [ ] T132 [P] [US4] Create AddReactionRequestValidator in backend/src/PatriotsSocial.Api/Validators/AddReactionRequestValidator.cs (reactionType enum validation)
-- [ ] T133 [US4] Implement POST /api/posts/{postId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only, toggle logic)
-- [ ] T134 [US4] Implement DELETE /api/posts/{postId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only)
-- [ ] T135 [US4] Implement POST /api/replies/{replyId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only, toggle logic)
-- [ ] T136 [US4] Implement DELETE /api/replies/{replyId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only)
+- [X] T126 [P] [US4] Create Reaction entity in backend/src/PatriotsSocial.Core/Entities/Reaction.cs (id, targetId, targetType enum [post|reply], userId, reactionType enum [like|love|celebrate|insightful], createdAt)
+- [X] T127 [P] [US4] Create IReactionRepository interface in backend/src/PatriotsSocial.Core/Repositories/IReactionRepository.cs
+- [X] T128 [US4] Implement ReactionRepository in backend/src/PatriotsSocial.Infrastructure/CosmosDb/ReactionRepository.cs with partition key /targetId and composite index (targetId, userId)
+- [X] T129 [P] [US4] Create IReactionService interface in backend/src/PatriotsSocial.Core/Services/IReactionService.cs
+- [X] T130 [US4] Implement ReactionService in backend/src/PatriotsSocial.Core/Services/ReactionService.cs with target.reactionCounts update logic (eventual consistency)
+- [X] T131 [P] [US4] Create AddReactionRequest DTO in backend/src/PatriotsSocial.Api/Models/Requests/AddReactionRequest.cs
+- [X] T132 [P] [US4] Create AddReactionRequestValidator in backend/src/PatriotsSocial.Api/Validators/AddReactionRequestValidator.cs (reactionType enum validation)
+- [X] T133 [US4] Implement POST /api/posts/{postId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only, toggle logic)
+- [X] T134 [US4] Implement DELETE /api/posts/{postId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only)
+- [X] T135 [US4] Implement POST /api/replies/{replyId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only, toggle logic)
+- [X] T136 [US4] Implement DELETE /api/replies/{replyId}/reactions endpoint in backend/src/PatriotsSocial.Api/Endpoints/ReactionEndpoints.cs (authenticated only)
 
 ### Frontend - User Story 4
 
-- [ ] T137 [P] [US4] Create reactionService in frontend/src/services/reactionService.ts with addReaction, removeReaction methods
-- [ ] T138 [P] [US4] Create useReactions composable in frontend/src/composables/useReactions.ts for reaction state management
-- [ ] T139 [P] [US4] Create ReactionPicker component in frontend/src/components/reaction/ReactionPicker.vue with 4 emoji buttons (like, love, celebrate, insightful)
-- [ ] T140 [P] [US4] Create ReactionCounts component in frontend/src/components/reaction/ReactionCounts.vue to display grouped counts
-- [ ] T141 [P] [US4] Create ReactionDetails component in frontend/src/components/reaction/ReactionDetails.vue to show which users reacted (tooltip or modal)
-- [ ] T142 [US4] Update PostItem component to include ReactionPicker and ReactionCounts
-- [ ] T143 [US4] Update ReplyItem component to include ReactionPicker and ReactionCounts
-- [ ] T144 [US4] Add conditional rendering in ReactionPicker to show "Login to react" prompt for unauthenticated users
-- [ ] T145 [US4] Implement optimistic UI updates in useReactions composable (update counts immediately, revert on API error)
+- [X] T137 [P] [US4] Create reactionService in frontend/src/services/reactionService.ts with addReaction, removeReaction methods
+- [X] T138 [P] [US4] Create useReactions composable in frontend/src/composables/useReactions.ts for reaction state management
+- [X] T139 [P] [US4] Create ReactionPicker component in frontend/src/components/reaction/ReactionPicker.vue with 4 emoji buttons (like, love, celebrate, insightful)
+- [X] T140 [P] [US4] Create ReactionCounts component in frontend/src/components/reaction/ReactionCounts.vue to display grouped counts
+- [X] T141 [P] [US4] Create ReactionDetails component in frontend/src/components/reaction/ReactionDetails.vue to show which users reacted (tooltip or modal)
+- [X] T142 [US4] Update PostItem component to include ReactionPicker and ReactionCounts
+- [X] T143 [US4] Update ReplyItem component to include ReactionPicker and ReactionCounts
+- [X] T144 [US4] Add conditional rendering in ReactionPicker to show "Login to react" prompt for unauthenticated users
+- [X] T145 [US4] Implement optimistic UI updates in useReactions composable (update counts immediately, revert on API error)
 
 **Checkpoint**: User Story 4 complete - visitors can view reactions, authenticated users can add/remove emoji reactions
 
@@ -258,18 +258,18 @@
 
 ### Frontend - User Story 5
 
-- [ ] T146 [P] [US5] Verify Tailwind config in frontend/tailwind.config.js has patriots-navy, patriots-red, patriots-silver defined (from Phase 1 T004)
-- [ ] T147 [P] [US5] Update AppButton component to use Patriots colors for primary (red), secondary (navy), and disabled (silver) states
-- [ ] T148 [P] [US5] Update AppInput component to use Patriots colors for focus states and validation
-- [ ] T149 [P] [US5] Update App.vue header to use navy background with white/silver text
-- [ ] T150 [US5] Apply Patriots colors to LoginForm component (buttons, inputs, links)
-- [ ] T151 [US5] Apply Patriots colors to RegisterForm component
-- [ ] T152 [US5] Apply Patriots colors to PostItem component (borders, hover states)
-- [ ] T153 [US5] Apply Patriots colors to ReplyItem component with visual thread distinction
-- [ ] T154 [US5] Apply Patriots colors to ReactionPicker component emoji buttons
-- [ ] T155 [US5] Add Patriots logo or typography to App.vue header (optional, if assets available)
-- [ ] T156 [US5] Test responsive breakpoints on 320px (mobile), 768px (tablet), 1024px+ (desktop) and verify consistent Patriots branding
-- [ ] T157 [US5] Verify all touch targets are minimum 44x44px on mobile viewports
+- [X] T146 [P] [US5] Verify Tailwind config in frontend/tailwind.config.js has patriots-navy, patriots-red, patriots-silver defined (from Phase 1 T004)
+- [X] T147 [P] [US5] Update AppButton component to use Patriots colors for primary (red), secondary (navy), and disabled (silver) states
+- [X] T148 [P] [US5] Update AppInput component to use Patriots colors for focus states and validation
+- [X] T149 [P] [US5] Update App.vue header to use navy background with white/silver text
+- [X] T150 [US5] Apply Patriots colors to LoginForm component (buttons, inputs, links)
+- [X] T151 [US5] Apply Patriots colors to RegisterForm component
+- [X] T152 [US5] Apply Patriots colors to PostItem component (borders, hover states)
+- [X] T153 [US5] Apply Patriots colors to ReplyItem component with visual thread distinction
+- [X] T154 [US5] Apply Patriots colors to ReactionPicker component emoji buttons
+- [X] T155 [US5] Add Patriots logo or typography to App.vue header (optional, if assets available)
+- [X] T156 [US5] Test responsive breakpoints on 320px (mobile), 768px (tablet), 1024px+ (desktop) and verify consistent Patriots branding
+- [X] T157 [US5] Verify all touch targets are minimum 44x44px on mobile viewports
 
 **Checkpoint**: User Story 5 complete - Patriots branding consistently applied across all pages and components
 
@@ -279,7 +279,7 @@
 
 **Purpose**: Improvements that affect multiple user stories and final production readiness
 
-- [ ] T158 [P] Create health check endpoint GET /health in backend/src/PatriotsSocial.Api/Endpoints/HealthEndpoints.cs
+- [X] T158 [P] Create health check endpoint GET /health in backend/src/PatriotsSocial.Api/Endpoints/HealthEndpoints.cs
 - [ ] T159 [P] Add password reset email workflow: IEmailService in backend/src/PatriotsSocial.Core/Services/IEmailService.cs
 - [ ] T160 [US1] Implement AzureEmailService in backend/src/PatriotsSocial.Infrastructure/Email/AzureEmailService.cs using Azure Communication Services
 - [ ] T161 [US1] Add POST /api/auth/forgot-password and POST /api/auth/reset-password endpoints in backend/src/PatriotsSocial.Api/Endpoints/AuthEndpoints.cs
@@ -290,14 +290,14 @@
 - [ ] T166 [P] Create Azure Bicep templates in infrastructure/bicep/main.bicep for CosmosDB, Blob Storage, Container Apps, Key Vault
 - [ ] T167 [P] Create GitHub Actions workflow in infrastructure/.github/workflows/backend-ci.yml for backend CI/CD (build, test, deploy)
 - [ ] T168 [P] Create GitHub Actions workflow in infrastructure/.github/workflows/frontend-ci.yml for frontend CI/CD (build, test, deploy)
-- [ ] T169 [P] Add Dockerfile for backend in backend/Dockerfile for containerization
-- [ ] T170 [P] Add Dockerfile for frontend in frontend/Dockerfile with nginx for static file serving
-- [ ] T171 [P] Update README.md with architecture diagram and deployment instructions
+- [X] T169 [P] Add Dockerfile for backend in backend/Dockerfile for containerization
+- [X] T170 [P] Add Dockerfile for frontend in frontend/Dockerfile with nginx for static file serving
+- [X] T171 [P] Update README.md with architecture diagram and deployment instructions
 - [ ] T172 Run quickstart.md validation: verify all setup steps work from clean environment (CosmosDB emulator, backend startup, frontend startup, create account, create post, reply, react)
-- [ ] T173 [P] Add accessibility (a11y) improvements: ARIA labels, semantic HTML, keyboard navigation for all interactive components
-- [ ] T174 [P] Performance optimization: lazy loading of routes, code splitting for large components, image optimization for profile pictures
-- [ ] T175 [P] Security hardening: CSP headers, HTTPS enforcement, input sanitization audit, SQL injection prevention (via parameterized CosmosDB queries)
-- [ ] T176 Code review and refactoring: DRY violations, naming consistency, comments for complex logic
+- [X] T173 [P] Add accessibility (a11y) improvements: ARIA labels, semantic HTML, keyboard navigation for all interactive components
+- [X] T174 [P] Performance optimization: lazy loading of routes, code splitting for large components, image optimization for profile pictures
+- [X] T175 [P] Security hardening: CSP headers, HTTPS enforcement, input sanitization audit, SQL injection prevention (via parameterized CosmosDB queries)
+- [X] T176 Code review and refactoring: DRY violations, naming consistency, comments for complex logic
 - [ ] T177 [P] Documentation: Add JSDoc/XML comments to all public APIs, services, and complex functions
 - [ ] T178 Final testing: End-to-end testing with Playwright for critical user journeys (register → login → post → reply → react → logout)
 

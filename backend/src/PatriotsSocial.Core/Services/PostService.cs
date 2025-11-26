@@ -1,0 +1,108 @@
+using Ganss.Xss;
+using PatriotsSocial.Core.Entities;
+using PatriotsSocial.Core.Repositories;
+
+namespace PatriotsSocial.Core.Services;
+
+public class PostService : IPostService
+{
+    private readonly IPostRepository _postRepository;
+    private readonly HtmlSanitizer _htmlSanitizer;
+
+    public PostService(IPostRepository postRepository)
+    {
+        _postRepository = postRepository;
+        
+        // Configure HTML Sanitizer to allow basic formatting from WYSIWYG editor
+        _htmlSanitizer = new HtmlSanitizer();
+        _htmlSanitizer.AllowedTags.Clear();
+        _htmlSanitizer.AllowedTags.Add("p");
+        _htmlSanitizer.AllowedTags.Add("br");
+        _htmlSanitizer.AllowedTags.Add("strong");
+        _htmlSanitizer.AllowedTags.Add("b");
+        _htmlSanitizer.AllowedTags.Add("em");
+        _htmlSanitizer.AllowedTags.Add("i");
+        _htmlSanitizer.AllowedTags.Add("u");
+        _htmlSanitizer.AllowedTags.Add("ul");
+        _htmlSanitizer.AllowedTags.Add("ol");
+        _htmlSanitizer.AllowedTags.Add("li");
+        _htmlSanitizer.AllowedTags.Add("a");
+        _htmlSanitizer.AllowedAttributes.Add("href");
+        _htmlSanitizer.AllowedAttributes.Add("target");
+        _htmlSanitizer.AllowedAttributes.Add("rel");
+        _htmlSanitizer.AllowedSchemes.Add("http");
+        _htmlSanitizer.AllowedSchemes.Add("https");
+    }
+
+    public async Task<Post> CreatePostAsync(string authorId, string authorUsername, string content)
+    {
+        var sanitizedContent = _htmlSanitizer.Sanitize(content);
+        
+        var post = new Post
+        {
+            AuthorId = authorId,
+            AuthorUsername = authorUsername,
+            Content = sanitizedContent,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow
+        };
+
+        await _postRepository.CreateAsync(post, post.Id);
+        return post;
+    }
+
+    public async Task<Post?> GetPostByIdAsync(string postId)
+    {
+        return await _postRepository.GetByIdAsync(postId, postId);
+    }
+
+    public async Task<(List<Post> Posts, string? ContinuationToken)> GetAllPostsAsync(int limit = 20, string? continuationToken = null)
+    {
+        return await _postRepository.GetAllAsync(limit, continuationToken);
+    }
+
+    public async Task<List<Post>> GetPostsByAuthorAsync(string authorId)
+    {
+        return await _postRepository.GetByAuthorIdAsync(authorId);
+    }
+
+    public async Task<Post> UpdatePostAsync(string postId, string authorId, string content)
+    {
+        var post = await _postRepository.GetByIdAsync(postId, postId);
+        
+        if (post == null)
+        {
+            throw new KeyNotFoundException($"Post with ID {postId} not found");
+        }
+
+        if (post.AuthorId != authorId)
+        {
+            throw new UnauthorizedAccessException("You can only edit your own posts");
+        }
+
+        var sanitizedContent = _htmlSanitizer.Sanitize(content);
+        post.Content = sanitizedContent;
+        post.UpdatedAt = DateTime.UtcNow;
+        post.IsEdited = true;
+
+        await _postRepository.UpdateAsync(post, postId);
+        return post;
+    }
+
+    public async Task DeletePostAsync(string postId, string authorId)
+    {
+        var post = await _postRepository.GetByIdAsync(postId, postId);
+        
+        if (post == null)
+        {
+            throw new KeyNotFoundException($"Post with ID {postId} not found");
+        }
+
+        if (post.AuthorId != authorId)
+        {
+            throw new UnauthorizedAccessException("You can only delete your own posts");
+        }
+
+        await _postRepository.DeleteAsync(postId, postId);
+    }
+}
