@@ -98,6 +98,11 @@ defineExpose({
   clear: () => {
     content.value = ''
     characterCount.value = 0
+    error.value = ''
+    // Clear the Quill editor
+    if (quillEditor.value) {
+      quillEditor.value.setHTML('')
+    }
   }
 })
 </script>
