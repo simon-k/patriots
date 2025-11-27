@@ -7,11 +7,13 @@ namespace PatriotsSocial.Core.Services;
 public class PostService : IPostService
 {
     private readonly IPostRepository _postRepository;
+    private readonly IReplyRepository _replyRepository;
     private readonly HtmlSanitizer _htmlSanitizer;
 
-    public PostService(IPostRepository postRepository)
+    public PostService(IPostRepository postRepository, IReplyRepository replyRepository)
     {
         _postRepository = postRepository;
+        _replyRepository = replyRepository;
         
         // Configure HTML Sanitizer to allow basic formatting from WYSIWYG editor
         _htmlSanitizer = new HtmlSanitizer();
@@ -106,6 +108,14 @@ public class PostService : IPostService
             throw new UnauthorizedAccessException("You can only delete your own posts");
         }
 
+        // Delete all replies associated with this post
+        var replies = await _replyRepository.GetByPostIdAsync(postId);
+        foreach (var reply in replies)
+        {
+            await _replyRepository.DeleteAsync(reply.Id, postId);
+        }
+
+        // Delete the post
         await _postRepository.DeleteAsync(postId, postId);
     }
 }
