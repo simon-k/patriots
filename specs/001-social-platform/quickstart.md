@@ -86,7 +86,7 @@ Create `src/PatriotsSocial.Api/appsettings.Development.json` (not committed to G
   },
   "Jwt": {
     "SecretKey": "your-local-dev-secret-key-min-32-chars-CHANGEME",
-    "Issuer": "https://localhost:5001",
+    "Issuer": "https://localhost:7203",
     "Audience": "https://localhost:5173",
     "ExpirationHours": 24
   },
@@ -130,13 +130,13 @@ dotnet run
 ```
 
 Backend should now be running at:
-- HTTPS: `https://localhost:7001`
-- HTTP: `http://localhost:5000`
-- Swagger UI: `https://localhost:7001/swagger`
+- HTTPS: `https://localhost:7203`
+- HTTP: `http://localhost:5002`
+- Swagger UI: `https://localhost:7203/swagger`
 
 Test health check:
 ```bash
-curl https://localhost:5001/health
+curl http://localhost:5002/api/health
 ```
 
 ### 3. Set Up Frontend (Vue 3)
@@ -155,7 +155,7 @@ npm install
 
 Create `.env.local` (not committed to Git):
 ```env
-VITE_API_BASE_URL=https://localhost:5001
+VITE_API_BASE_URL=https://localhost:7203
 ```
 
 #### Run Frontend Development Server
@@ -171,8 +171,8 @@ Open your browser and navigate to `http://localhost:5173`
 ### 4. Verify Setup
 
 1. **Frontend loads**: You should see the Patriots-themed homepage at `http://localhost:5173`
-2. **Backend health check**: Visit `https://localhost:7001/health` (should return `{"status":"healthy","timestamp":"..."}`)
-3. **Swagger docs**: Open `https://localhost:7001/swagger` to see API documentation
+2. **Backend health check**: Visit `http://localhost:5002/api/health` (should return `{"status":"healthy","timestamp":"..."}")
+3. **Swagger docs**: Open `https://localhost:7203/swagger` to see API documentation
 4. **Can register**: 
    - Navigate to `/register`
    - Create account with username, email, password
@@ -340,7 +340,7 @@ dotnet publish -c Release -o ./publish
 ### Frontend Issues
 
 **Problem**: "Cannot connect to API"
-- **Solution**: Verify backend is running at `https://localhost:5001`
+- **Solution**: Verify backend is running at `https://localhost:7203` or `http://localhost:5002`
 - Check `.env.local` has correct `VITE_API_BASE_URL`
 - Check browser console for CORS errors
 
