@@ -13,7 +13,7 @@
       <p class="text-patriots-silver">No posts yet. Be the first to share!</p>
     </div>
 
-    <div v-else>
+    <div v-else class="space-y-4">
       <PostItem
         v-for="post in posts"
         :key="post.id"
