@@ -36,6 +36,7 @@ public class PostService : IPostService
 
     public async Task<Post> CreatePostAsync(string authorId, string authorUsername, string content)
     {
+        Console.WriteLine($"[PostService] CreatePostAsync called by authorId: {authorId}, authorUsername: {authorUsername}");
         var sanitizedContent = _htmlSanitizer.Sanitize(content);
         
         var post = new Post

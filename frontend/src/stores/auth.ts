@@ -12,10 +12,12 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => !!token.value)
 
   function setAuth(newToken: string, newUser: User) {
+    console.log('[AuthStore] setAuth called with token:', newToken.substring(0, 20) + '...', 'user:', newUser.username)
     token.value = newToken
     user.value = newUser
     localStorage.setItem('auth_token', newToken)
     localStorage.setItem('auth_user', JSON.stringify(newUser))
+    console.log('[AuthStore] Token stored in localStorage')
   }
 
   function clearAuth() {

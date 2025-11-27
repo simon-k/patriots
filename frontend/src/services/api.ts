@@ -11,8 +11,12 @@ const apiClient: AxiosInstance = axios.create({
 apiClient.interceptors.request.use(
   config => {
     const token = localStorage.getItem('auth_token')
+    console.log('[API] Request to:', config.url, 'Token exists:', !!token)
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
+      console.log('[API] Authorization header set')
+    } else {
+      console.log('[API] No token found in localStorage')
     }
     return config
   },
@@ -23,10 +27,12 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   response => response,
   error => {
+    console.log('[API] Error response:', error.response?.status, error.response?.data)
     if (error.response?.status === 401) {
+      console.log('[API] 401 Unauthorized - redirecting to login')
       // Clear auth and redirect to login
       localStorage.removeItem('auth_token')
-      localStorage.removeItem('user')
+      localStorage.removeItem('auth_user')
       window.location.href = '/login'
     }
     return Promise.reject(error)
