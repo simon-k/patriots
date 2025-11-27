@@ -46,8 +46,8 @@ onMounted(async () => {
   await loadPosts()
 })
 
-async function handlePostCreated(content: string) {
-  await createPost(content)
+async function handlePostCreated(title: string, content: string) {
+  await createPost(title, content)
 }
 
 async function handleLoadMore() {
@@ -60,8 +60,8 @@ async function handleReload() {
   await loadPosts()
 }
 
-async function handleEditPost(postId: string, content: string) {
-  await editPost(postId, content)
+async function handleEditPost(postId: string, title: string, content: string) {
+  await editPost(postId, title, content)
 }
 
 async function handleDeletePost(postId: string) {

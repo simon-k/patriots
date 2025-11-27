@@ -50,6 +50,21 @@
       @close="editingPost = null"
     >
       <div class="space-y-4">
+        <div>
+          <label for="edit-title" class="block text-sm font-medium text-gray-700 mb-1">
+            Title
+          </label>
+          <input
+            id="edit-title"
+            v-model="editTitle"
+            type="text"
+            maxlength="200"
+            placeholder="Enter post title..."
+            class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-patriots-blue focus:border-patriots-blue"
+            :disabled="isSaving"
+          />
+        </div>
+
         <WysiwygEditor
           v-model="editContent"
           :max-length="5000"
@@ -70,7 +85,7 @@
           </AppButton>
           <AppButton
             @click="handleSaveEdit"
-            :disabled="isSaving || !editContent.trim()"
+            :disabled="isSaving || !editTitle.trim() || !editContent.trim()"
           >
             {{ isSaving ? 'Saving...' : 'Save Changes' }}
           </AppButton>
@@ -132,11 +147,12 @@ defineProps<Props>()
 const emit = defineEmits<{
   loadMore: []
   reload: []
-  edit: [postId: string, content: string]
+  edit: [postId: string, title: string, content: string]
   delete: [postId: string]
 }>()
 
 const editingPost = ref<Post | null>(null)
+const editTitle = ref('')
 const editContent = ref('')
 const editError = ref('')
 const isSaving = ref(false)
@@ -171,19 +187,21 @@ onUnmounted(() => {
 
 function handleEdit(post: Post) {
   editingPost.value = post
+  editTitle.value = post.title
   editContent.value = post.content
   editError.value = ''
 }
 
 async function handleSaveEdit() {
-  if (!editingPost.value || !editContent.value.trim()) return
+  if (!editingPost.value || !editTitle.value.trim() || !editContent.value.trim()) return
 
   isSaving.value = true
   editError.value = ''
 
   try {
-    emit('edit', editingPost.value.id, editContent.value)
+    emit('edit', editingPost.value.id, editTitle.value.trim(), editContent.value)
     editingPost.value = null
+    editTitle.value = ''
     editContent.value = ''
   } catch (err: any) {
     editError.value = err.response?.data?.message || 'Failed to save changes'

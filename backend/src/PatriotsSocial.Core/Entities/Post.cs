@@ -8,6 +8,7 @@ public class Post : IEntity
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string AuthorId { get; set; } = string.Empty;
     public string AuthorUsername { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;

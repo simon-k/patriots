@@ -34,7 +34,7 @@ public class PostService : IPostService
         _htmlSanitizer.AllowedSchemes.Add("https");
     }
 
-    public async Task<Post> CreatePostAsync(string authorId, string authorUsername, string content)
+    public async Task<Post> CreatePostAsync(string authorId, string authorUsername, string title, string content)
     {
         Console.WriteLine($"[PostService] CreatePostAsync called by authorId: {authorId}, authorUsername: {authorUsername}");
         var sanitizedContent = _htmlSanitizer.Sanitize(content);
@@ -43,6 +43,7 @@ public class PostService : IPostService
         {
             AuthorId = authorId,
             AuthorUsername = authorUsername,
+            Title = title,
             Content = sanitizedContent,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -67,7 +68,7 @@ public class PostService : IPostService
         return await _postRepository.GetByAuthorIdAsync(authorId);
     }
 
-    public async Task<Post> UpdatePostAsync(string postId, string authorId, string content)
+    public async Task<Post> UpdatePostAsync(string postId, string authorId, string title, string content)
     {
         var post = await _postRepository.GetByIdAsync(postId, postId);
         
@@ -82,6 +83,7 @@ public class PostService : IPostService
         }
 
         var sanitizedContent = _htmlSanitizer.Sanitize(content);
+        post.Title = title;
         post.Content = sanitizedContent;
         post.UpdatedAt = DateTime.UtcNow;
         post.IsEdited = true;

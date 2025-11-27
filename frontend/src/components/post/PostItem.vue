@@ -38,14 +38,17 @@
 
     <div
       v-if="showFullContent"
-      class="post-content prose prose-sm max-w-none mb-4"
-      v-html="post.content"
-    />
+      class="mb-4"
+    >
+      <h2 class="text-2xl font-bold text-patriots-navy mb-3">{{ post.title }}</h2>
+      <div class="post-content prose prose-sm max-w-none" v-html="post.content" />
+    </div>
     <div v-else class="mb-4">
       <router-link
         :to="`/posts/${post.id}`"
         class="text-patriots-navy hover:text-patriots-red transition-colors"
       >
+        <h2 class="text-xl font-bold mb-2 hover:text-patriots-red transition-colors">{{ post.title }}</h2>
         <div class="post-content-preview prose prose-sm max-w-none" v-html="contentPreview" />
         <p v-if="isLongContent" class="text-sm text-patriots-red mt-2">Read more...</p>
       </router-link>

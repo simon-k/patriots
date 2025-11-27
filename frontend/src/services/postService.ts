@@ -2,10 +2,12 @@ import api from './api';
 import type { Post, PostListResponse } from '@/types/post';
 
 interface CreatePostData {
+  title: string;
   content: string;
 }
 
 interface EditPostData {
+  title: string;
   content: string;
 }
 

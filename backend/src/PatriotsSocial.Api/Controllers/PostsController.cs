@@ -47,6 +47,7 @@ public class PostsController : ControllerBase
                 Id = p.Id,
                 AuthorId = p.AuthorId,
                 AuthorUsername = p.AuthorUsername,
+                Title = p.Title,
                 Content = p.Content,
                 CreatedAt = p.CreatedAt,
                 UpdatedAt = p.UpdatedAt,
@@ -84,6 +85,7 @@ public class PostsController : ControllerBase
             Id = post.Id,
             AuthorId = post.AuthorId,
             AuthorUsername = post.AuthorUsername,
+            Title = post.Title,
             Content = post.Content,
             CreatedAt = post.CreatedAt,
             UpdatedAt = post.UpdatedAt,
@@ -109,13 +111,14 @@ public class PostsController : ControllerBase
         var userId = GetCurrentUserId();
         var username = GetCurrentUsername();
 
-        var post = await _postService.CreatePostAsync(userId, username, request.Content);
+        var post = await _postService.CreatePostAsync(userId, username, request.Title, request.Content);
 
         var response = new PostResponse
         {
             Id = post.Id,
             AuthorId = post.AuthorId,
             AuthorUsername = post.AuthorUsername,
+            Title = post.Title,
             Content = post.Content,
             CreatedAt = post.CreatedAt,
             UpdatedAt = post.UpdatedAt,
@@ -142,13 +145,14 @@ public class PostsController : ControllerBase
 
         try
         {
-            var post = await _postService.UpdatePostAsync(postId, userId, request.Content);
+            var post = await _postService.UpdatePostAsync(postId, userId, request.Title, request.Content);
 
             var response = new PostResponse
             {
                 Id = post.Id,
                 AuthorId = post.AuthorId,
                 AuthorUsername = post.AuthorUsername,
+                Title = post.Title,
                 Content = post.Content,
                 CreatedAt = post.CreatedAt,
                 UpdatedAt = post.UpdatedAt,

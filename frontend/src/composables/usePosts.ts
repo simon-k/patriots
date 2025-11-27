@@ -45,12 +45,12 @@ export function usePosts() {
     }
   }
 
-  async function createPost(content: string) {
+  async function createPost(title: string, content: string) {
     isLoading.value = true
     error.value = null
 
     try {
-      const newPost = await postService.createPost({ content })
+      const newPost = await postService.createPost({ title, content })
       posts.value.unshift(newPost) // Add to beginning of list
       return newPost
     } catch (err: any) {
@@ -62,12 +62,12 @@ export function usePosts() {
     }
   }
 
-  async function editPost(postId: string, content: string) {
+  async function editPost(postId: string, title: string, content: string) {
     isLoading.value = true
     error.value = null
 
     try {
-      const updatedPost = await postService.editPost(postId, { content })
+      const updatedPost = await postService.editPost(postId, { title, content })
       const index = posts.value.findIndex(p => p.id === postId)
       if (index !== -1) {
         posts.value[index] = updatedPost
