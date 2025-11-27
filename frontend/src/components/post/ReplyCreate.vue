@@ -1,5 +1,5 @@
 <template>
-  <div class="reply-create bg-gray-50 rounded-lg p-4 border border-gray-200">
+  <div class="reply-create bg-white rounded-lg p-4 border border-gray-300 shadow-sm">
     <div v-if="!isAuthenticated" class="text-center py-4">
       <p class="text-gray-600 mb-3">You must be logged in to reply</p>
       <AppButton @click="handleLoginClick">
