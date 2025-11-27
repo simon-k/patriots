@@ -33,8 +33,6 @@
 
       <!-- Replies Section -->
       <div class="bg-gray-50 rounded-lg p-6 border border-gray-200 space-y-6">
-        <ReplyCreate @reply-created="handleReplyCreated" />
-        
         <ReplyList
           :post-id="postId"
           :replies="replies"
@@ -44,6 +42,8 @@
           @edit="handleEditReply"
           @delete="handleDeleteReply"
         />
+        
+        <ReplyCreate @reply-created="handleReplyCreated" />
       </div>
     </div>
   </div>

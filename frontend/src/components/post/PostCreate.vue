@@ -24,7 +24,7 @@
       
       <div class="flex justify-end gap-3 mt-4">
         <AppButton
-          v-if="content.trim()"
+          v-if="hasContent"
           type="button"
           variant="secondary"
           @click="handleClear"
@@ -36,7 +36,7 @@
         <AppButton
           type="button"
           @click="handleSubmit"
-          :disabled="isSubmitting || !content.trim() || characterExceeded"
+          :disabled="isSubmitting || !hasContent || characterExceeded"
         >
           {{ isSubmitting ? 'Posting...' : 'Post' }}
         </AppButton>
@@ -64,12 +64,20 @@ const error = ref('')
 const characterExceeded = ref(false)
 const editorRef = ref()
 
+// Helper to check if content has actual text (not just HTML tags)
+const hasContent = computed(() => {
+  if (!content.value) return false
+  const temp = document.createElement('div')
+  temp.innerHTML = content.value
+  return (temp.textContent || '').trim().length > 0
+})
+
 function handleCharacterExceeded(exceeded: boolean) {
   characterExceeded.value = exceeded
 }
 
 async function handleSubmit() {
-  if (!content.value.trim()) {
+  if (!hasContent.value) {
     error.value = 'Post content cannot be empty'
     return
   }

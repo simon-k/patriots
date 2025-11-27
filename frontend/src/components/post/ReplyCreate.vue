@@ -13,20 +13,20 @@
         v-model="content"
         :max-length="2000"
         placeholder="Write a reply..."
-        @character-count-exceeded="characterExceeded = true"
+        @character-count-exceeded="handleCharacterExceeded"
       />
 
       <div class="flex gap-3 justify-end">
         <AppButton
           @click="handleClear"
           variant="secondary"
-          :disabled="isSubmitting || !content.trim()"
+          :disabled="isSubmitting || !hasContent"
         >
           Clear
         </AppButton>
         <AppButton
           @click="handleSubmit"
-          :disabled="isSubmitting || !content.trim() || characterExceeded"
+          :disabled="isSubmitting || !hasContent || characterExceeded"
         >
           {{ isSubmitting ? 'Posting...' : 'Post Reply' }}
         </AppButton>
@@ -55,12 +55,24 @@ const characterExceeded = ref(false)
 const isSubmitting = ref(false)
 const editorRef = ref<InstanceType<typeof WysiwygEditor>>()
 
+// Helper to check if content has actual text (not just HTML tags)
+const hasContent = computed(() => {
+  if (!content.value) return false
+  const temp = document.createElement('div')
+  temp.innerHTML = content.value
+  return (temp.textContent || '').trim().length > 0
+})
+
 function handleLoginClick() {
   router.push('/login')
 }
 
+function handleCharacterExceeded(exceeded: boolean) {
+  characterExceeded.value = exceeded
+}
+
 async function handleSubmit() {
-  if (!content.value.trim() || characterExceeded.value) return
+  if (!hasContent.value || characterExceeded.value) return
 
   isSubmitting.value = true
 
