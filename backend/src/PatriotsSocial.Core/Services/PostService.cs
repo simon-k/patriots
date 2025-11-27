@@ -8,12 +8,14 @@ public class PostService : IPostService
 {
     private readonly IPostRepository _postRepository;
     private readonly IReplyRepository _replyRepository;
+    private readonly IReactionRepository _reactionRepository;
     private readonly HtmlSanitizer _htmlSanitizer;
 
-    public PostService(IPostRepository postRepository, IReplyRepository replyRepository)
+    public PostService(IPostRepository postRepository, IReplyRepository replyRepository, IReactionRepository reactionRepository)
     {
         _postRepository = postRepository;
         _replyRepository = replyRepository;
+        _reactionRepository = reactionRepository;
         
         // Configure HTML Sanitizer to allow basic formatting from WYSIWYG editor
         _htmlSanitizer = new HtmlSanitizer();
@@ -108,12 +110,18 @@ public class PostService : IPostService
             throw new UnauthorizedAccessException("You can only delete your own posts");
         }
 
-        // Delete all replies associated with this post
+        // Delete all replies and their reactions associated with this post
         var replies = await _replyRepository.GetByPostIdAsync(postId);
         foreach (var reply in replies)
         {
+            // Delete reactions for the reply
+            await _reactionRepository.DeleteByTargetIdAsync(reply.Id);
+            // Delete the reply
             await _replyRepository.DeleteAsync(reply.Id, postId);
         }
+
+        // Delete all reactions for the post
+        await _reactionRepository.DeleteByTargetIdAsync(postId);
 
         // Delete the post
         await _postRepository.DeleteAsync(postId, postId);

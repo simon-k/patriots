@@ -69,4 +69,16 @@ public class ReactionRepository : BaseCosmosRepository<ReactionEntity>, IReactio
             await DeleteAsync(reaction.Id, targetId);
         }
     }
+
+    /// <summary>
+    /// Delete all reactions for a specific target (post or reply)
+    /// </summary>
+    public async Task DeleteByTargetIdAsync(string targetId)
+    {
+        var reactions = await GetByTargetIdAsync(targetId);
+        foreach (var reaction in reactions)
+        {
+            await DeleteAsync(reaction.Id, targetId);
+        }
+    }
 }

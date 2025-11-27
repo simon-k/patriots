@@ -21,4 +21,9 @@ public interface IReactionRepository : IRepository<Reaction>
     /// Delete a user's reaction to a specific target
     /// </summary>
     Task DeleteByTargetAndUserAsync(string targetId, string userId, ReactionType reactionType);
+
+    /// <summary>
+    /// Delete all reactions for a specific target (post or reply)
+    /// </summary>
+    Task DeleteByTargetIdAsync(string targetId);
 }

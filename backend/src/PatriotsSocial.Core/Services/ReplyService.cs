@@ -11,12 +11,14 @@ public class ReplyService : IReplyService
 {
     private readonly IReplyRepository _replyRepository;
     private readonly IPostRepository _postRepository;
+    private readonly IReactionRepository _reactionRepository;
     private readonly HtmlSanitizer _htmlSanitizer;
 
-    public ReplyService(IReplyRepository replyRepository, IPostRepository postRepository)
+    public ReplyService(IReplyRepository replyRepository, IPostRepository postRepository, IReactionRepository reactionRepository)
     {
         _replyRepository = replyRepository;
         _postRepository = postRepository;
+        _reactionRepository = reactionRepository;
 
         // Configure HTML sanitizer to allow safe formatting tags
         _htmlSanitizer = new HtmlSanitizer();
@@ -118,6 +120,10 @@ public class ReplyService : IReplyService
             throw new UnauthorizedAccessException("Only the author can delete this reply");
         }
 
+        // Delete all reactions for this reply
+        await _reactionRepository.DeleteByTargetIdAsync(replyId);
+
+        // Delete the reply
         await _replyRepository.DeleteAsync(replyId, postId);
 
         // Note: We don't decrement the reply count as per common social media behavior
