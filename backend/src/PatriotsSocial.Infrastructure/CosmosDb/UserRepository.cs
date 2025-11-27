@@ -20,8 +20,9 @@ public class UserRepository : BaseCosmosRepository<UserEntity>, IUserRepository
     /// </summary>
     public async Task<UserEntity?> GetByEmailAsync(string email)
     {
+        Console.WriteLine($"[UserRepository] GetByEmailAsync called with email: {email}");
         var query = new QueryDefinition(
-            "SELECT * FROM c WHERE c.email = @email AND c.isDeleted = false")
+            "SELECT * FROM c WHERE c.Email = @email AND c.IsDeleted = false")
             .WithParameter("@email", email);
             
         var iterator = _container.GetItemQueryIterator<UserEntity>(query);
@@ -40,8 +41,9 @@ public class UserRepository : BaseCosmosRepository<UserEntity>, IUserRepository
     /// </summary>
     public async Task<UserEntity?> GetByUsernameAsync(string username)
     {
+        Console.WriteLine($"[UserRepository] GetByUsernameAsync called with username: {username}");
         var query = new QueryDefinition(
-            "SELECT * FROM c WHERE c.username = @username AND c.isDeleted = false")
+            "SELECT * FROM c WHERE c.Username = @username AND c.IsDeleted = false")
             .WithParameter("@username", username);
             
         var iterator = _container.GetItemQueryIterator<UserEntity>(query);

@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 
 namespace PatriotsSocial.Core.Entities;
 
@@ -7,33 +7,33 @@ namespace PatriotsSocial.Core.Entities;
 /// </summary>
 public class Reply : IEntity
 {
-    [JsonPropertyName("id")]
+    [JsonProperty("id")]
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
-    [JsonPropertyName("postId")]
+    [JsonProperty("postId")]
     public required string PostId { get; set; }
 
-    [JsonPropertyName("authorId")]
+    [JsonProperty("authorId")]
     public required string AuthorId { get; set; }
 
-    [JsonPropertyName("authorUsername")]
+    [JsonProperty("authorUsername")]
     public required string AuthorUsername { get; set; }
 
-    [JsonPropertyName("content")]
+    [JsonProperty("content")]
     public required string Content { get; set; }
 
-    [JsonPropertyName("createdAt")]
+    [JsonProperty("createdAt")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    [JsonPropertyName("updatedAt")]
+    [JsonProperty("updatedAt")]
     public DateTime? UpdatedAt { get; set; }
 
-    [JsonPropertyName("isEdited")]
+    [JsonProperty("isEdited")]
     public bool IsEdited { get; set; } = false;
 
-    [JsonPropertyName("reactionCounts")]
+    [JsonProperty("reactionCounts")]
     public ReactionCounts ReactionCounts { get; set; } = new();
 
-    [JsonPropertyName("_etag")]
+    [JsonProperty("_etag")]
     public string? _etag { get; set; }
 }

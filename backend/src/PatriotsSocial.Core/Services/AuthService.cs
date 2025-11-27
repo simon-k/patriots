@@ -59,18 +59,29 @@ public class AuthService : IAuthService
     /// </summary>
     public async Task<(User User, string Token)?> LoginAsync(string email, string password)
     {
+        Console.WriteLine($"[AuthService] LoginAsync called with email: {email}");
         var user = await _userRepository.GetByEmailAsync(email.ToLowerInvariant());
 
-        if (user == null || user.IsDeleted)
+        if (user == null)
         {
+            Console.WriteLine($"[AuthService] User not found for email: {email}");
+            return null;
+        }
+        
+        if (user.IsDeleted)
+        {
+            Console.WriteLine($"[AuthService] User is deleted for email: {email}");
             return null;
         }
 
+        Console.WriteLine($"[AuthService] User found: {user.Username}, verifying password...");
         if (!VerifyPassword(password, user.PasswordHash))
         {
+            Console.WriteLine($"[AuthService] Password verification failed for email: {email}");
             return null;
         }
 
+        Console.WriteLine($"[AuthService] Password verified successfully for email: {email}");
         // Generate JWT token
         var token = _tokenService.GenerateToken(user.Id, user.Email, user.Username);
 

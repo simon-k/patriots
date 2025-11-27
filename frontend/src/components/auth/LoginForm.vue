@@ -94,7 +94,7 @@ async function handleSubmit() {
   
   try {
     await authStore.login(formData.email, formData.password)
-    router.push('/profile')
+    router.push('/')
   } catch (error: any) {
     errors.general = error.response?.data?.message || 'Login failed. Please try again.'
   } finally {

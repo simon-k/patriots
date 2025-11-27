@@ -43,10 +43,13 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
+        Console.WriteLine("Login attempt for email: " + request.Email);
+
         var result = await _authService.LoginAsync(request.Email, request.Password);
 
         if (result == null)
         {
+            Console.WriteLine("Longin result is null");
             return Unauthorized(new { message = "Invalid email or password" });
         }
 
@@ -67,6 +70,8 @@ public class AuthController : ControllerBase
             User = userProfile,
             Token = token
         };
+
+        Console.WriteLine("Login successful for email: " + request.Email + ". User ID: " + user.Id + ". Username: " + user.Username);
 
         return Ok(response);
     }

@@ -1,7 +1,10 @@
+using Newtonsoft.Json;
+
 namespace PatriotsSocial.Core.Entities;
 
 public class Post : IEntity
 {
+    [JsonProperty("id")]
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string AuthorId { get; set; } = string.Empty;
     public string AuthorUsername { get; set; } = string.Empty;

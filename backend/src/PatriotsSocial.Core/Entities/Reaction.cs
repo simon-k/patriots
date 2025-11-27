@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+using Newtonsoft.Json;
 
 namespace PatriotsSocial.Core.Entities;
 
@@ -7,31 +7,31 @@ namespace PatriotsSocial.Core.Entities;
 /// </summary>
 public class Reaction : IEntity
 {
-    [JsonPropertyName("id")]
+    [JsonProperty("id")]
     public string Id { get; set; } = Guid.NewGuid().ToString();
 
-    [JsonPropertyName("targetId")]
+    [JsonProperty("targetId")]
     public required string TargetId { get; set; }
 
-    [JsonPropertyName("targetType")]
+    [JsonProperty("targetType")]
     public required TargetType TargetType { get; set; }
 
-    [JsonPropertyName("userId")]
+    [JsonProperty("userId")]
     public required string UserId { get; set; }
 
-    [JsonPropertyName("reactionType")]
+    [JsonProperty("reactionType")]
     public required ReactionType ReactionType { get; set; }
 
-    [JsonPropertyName("createdAt")]
+    [JsonProperty("createdAt")]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     /// <summary>
     /// For Reply reactions, stores the postId (partition key for reply lookup)
     /// For Post reactions, this is null
     /// </summary>
-    [JsonPropertyName("postId")]
+    [JsonProperty("postId")]
     public string? PostId { get; set; }
 
-    [JsonPropertyName("_etag")]
+    [JsonProperty("_etag")]
     public string? _etag { get; set; }
 }

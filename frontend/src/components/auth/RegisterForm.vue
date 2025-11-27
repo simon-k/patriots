@@ -126,7 +126,7 @@ async function handleSubmit() {
   
   try {
     await authStore.register(formData.email, formData.username, formData.password)
-    router.push('/profile')
+    router.push('/')
   } catch (error: any) {
     errors.general = error.response?.data?.message || 'Registration failed. Please try again.'
   } finally {

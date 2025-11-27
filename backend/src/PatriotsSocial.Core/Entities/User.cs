@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+
 namespace PatriotsSocial.Core.Entities;
 
 /// <summary>
@@ -5,6 +7,7 @@ namespace PatriotsSocial.Core.Entities;
 /// </summary>
 public class User : IEntity
 {
+    [JsonProperty("id")]
     public string Id { get; set; } = string.Empty;
     public string _etag { get; set; } = string.Empty;
     
