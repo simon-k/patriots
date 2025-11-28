@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PatriotsSocial.Api.Models.Reply;
 using PatriotsSocial.Core.Services;
 using System.Security.Claims;
@@ -62,6 +63,7 @@ public class RepliesController : ControllerBase
     /// </summary>
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting("reply-create")]
     public async Task<IActionResult> CreateReply(string postId, [FromBody] CreateReplyRequest request)
     {
         var userId = GetCurrentUserId();

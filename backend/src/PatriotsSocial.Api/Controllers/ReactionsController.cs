@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PatriotsSocial.Api.Models.Reaction;
 using PatriotsSocial.Core.Entities;
 using PatriotsSocial.Core.Services;
@@ -23,6 +24,7 @@ public class ReactionsController : ControllerBase
     /// </summary>
     [HttpPost("posts/{postId}/reactions")]
     [Authorize]
+    [EnableRateLimiting("reaction")]
     public async Task<IActionResult> AddPostReaction(string postId, [FromBody] AddReactionRequest request)
     {
         var userId = GetCurrentUserId();
@@ -66,6 +68,7 @@ public class ReactionsController : ControllerBase
     /// </summary>
     [HttpPost("posts/{postId}/replies/{replyId}/reactions")]
     [Authorize]
+    [EnableRateLimiting("reaction")]
     public async Task<IActionResult> AddReplyReaction(string postId, string replyId, [FromBody] AddReactionRequest request)
     {
         var userId = GetCurrentUserId();

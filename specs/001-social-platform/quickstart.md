@@ -521,9 +521,9 @@ Hex values:
 - ✅ Code review completed (DRY principles, Patriots branding)
 - ✅ .prettierignore file created for frontend
 - ✅ Pagination fully implemented (limit 1-100, continuation tokens, XML docs)
+- ✅ Rate limiting middleware (.NET 9 built-in rate limiter with multiple policies)
 
 **Remaining Tasks:**
-- ⏳ Rate limiting middleware (T163)
 - ⏳ Azure Bicep templates (T166)
 - ⏳ CI/CD workflows (T167-T168)
 - ⏳ Quickstart validation (T172)

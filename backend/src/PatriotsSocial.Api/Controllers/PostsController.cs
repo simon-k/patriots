@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PatriotsSocial.Api.Models.Post;
 using PatriotsSocial.Core.Services;
 
@@ -83,6 +84,7 @@ public class PostsController : ControllerBase
 
     [HttpPost]
     [Authorize]
+    [EnableRateLimiting("post-create")]
     public async Task<IActionResult> CreatePost([FromBody] CreatePostRequest request)
     {
         var userId = GetCurrentUserId();

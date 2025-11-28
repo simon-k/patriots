@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PatriotsSocial.Api.Models.User;
 using PatriotsSocial.Core.Services;
 
@@ -99,6 +100,7 @@ public class UsersController : ControllerBase
 
     [HttpPost("me/profile-picture")]
     [RequestSizeLimit(5 * 1024 * 1024)] // 5MB limit
+    [EnableRateLimiting("upload")]
     public async Task<IActionResult> UploadProfilePicture([FromForm] IFormFile file)
     {
         if (file == null || file.Length == 0)
