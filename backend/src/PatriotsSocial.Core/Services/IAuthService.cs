@@ -26,6 +26,16 @@ public interface IAuthService
     /// Hash password using BCrypt
     /// </summary>
     string HashPassword(string password);
+    
+    /// <summary>
+    /// Initiate password reset process by generating a reset token
+    /// </summary>
+    Task<string> InitiatePasswordResetAsync(string email);
+    
+    /// <summary>
+    /// Reset user password using valid reset token
+    /// </summary>
+    Task<bool> ResetPasswordAsync(string email, string resetToken, string newPassword);
 }
 
 /// <summary>

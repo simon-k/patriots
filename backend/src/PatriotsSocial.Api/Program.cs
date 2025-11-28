@@ -7,6 +7,7 @@ using PatriotsSocial.Api.Filters;
 using PatriotsSocial.Infrastructure.CosmosDb;
 using PatriotsSocial.Infrastructure.Auth;
 using PatriotsSocial.Infrastructure.BlobStorage;
+using PatriotsSocial.Infrastructure.Email;
 using PatriotsSocial.Core.Repositories;
 using PatriotsSocial.Core.Services;
 using FluentValidation;
@@ -107,6 +108,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IReplyService, ReplyService>();
 builder.Services.AddScoped<IReactionService, ReactionService>();
+builder.Services.AddSingleton<IEmailService, AzureEmailService>();
 builder.Services.AddSingleton<IImageService>(sp =>
 {
     var config = sp.GetRequiredService<IConfiguration>();

@@ -28,4 +28,12 @@ export const authService = {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_user');
   },
+
+  async forgotPassword(email: string): Promise<void> {
+    await api.post('/auth/forgot-password', { email });
+  },
+
+  async resetPassword(email: string, token: string, newPassword: string): Promise<void> {
+    await api.post('/auth/reset-password', { email, token, newPassword });
+  },
 };

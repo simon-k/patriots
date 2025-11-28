@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using PatriotsSocial.Core.Entities;
 using PatriotsSocial.Core.Repositories;
 
@@ -10,11 +11,17 @@ public class AuthService : IAuthService
 {
     private readonly IUserRepository _userRepository;
     private readonly ITokenService _tokenService;
+    private readonly IEmailService _emailService;
+    private readonly Dictionary<string, (string Email, string Token, DateTime Expiry)> _resetTokens = new();
 
-    public AuthService(IUserRepository userRepository, ITokenService tokenService)
+    public AuthService(
+        IUserRepository userRepository, 
+        ITokenService tokenService,
+        IEmailService emailService)
     {
         _userRepository = userRepository;
         _tokenService = tokenService;
+        _emailService = emailService;
     }
 
     /// <summary>
@@ -102,5 +109,81 @@ public class AuthService : IAuthService
     public string HashPassword(string password)
     {
         return BCrypt.Net.BCrypt.HashPassword(password, workFactor: 12);
+    }
+
+    /// <summary>
+    /// Initiate password reset process by generating a reset token
+    /// </summary>
+    public async Task<string> InitiatePasswordResetAsync(string email)
+    {
+        var user = await _userRepository.GetByEmailAsync(email.ToLowerInvariant());
+        
+        if (user == null || user.IsDeleted)
+        {
+            // Don't reveal if user exists for security reasons
+            // Just return a token that won't work
+            return GenerateResetToken();
+        }
+
+        var resetToken = GenerateResetToken();
+        var expiry = DateTime.UtcNow.AddHours(1);
+
+        // Store token in memory (in production, use database or cache)
+        _resetTokens[email.ToLowerInvariant()] = (email, resetToken, expiry);
+
+        // Send reset email
+        await _emailService.SendPasswordResetEmailAsync(email, resetToken, user.Username);
+
+        return resetToken;
+    }
+
+    /// <summary>
+    /// Reset user password using valid reset token
+    /// </summary>
+    public async Task<bool> ResetPasswordAsync(string email, string resetToken, string newPassword)
+    {
+        var normalizedEmail = email.ToLowerInvariant();
+        
+        // Check if token exists and is valid
+        if (!_resetTokens.TryGetValue(normalizedEmail, out var tokenData))
+        {
+            return false;
+        }
+
+        if (tokenData.Token != resetToken || tokenData.Expiry < DateTime.UtcNow)
+        {
+            // Remove expired token
+            _resetTokens.Remove(normalizedEmail);
+            return false;
+        }
+
+        var user = await _userRepository.GetByEmailAsync(normalizedEmail);
+        
+        if (user == null || user.IsDeleted)
+        {
+            _resetTokens.Remove(normalizedEmail);
+            return false;
+        }
+
+        // Update password
+        user.PasswordHash = HashPassword(newPassword);
+        user.UpdatedAt = DateTime.UtcNow;
+        
+        await _userRepository.UpdateAsync(user, user.Id);
+
+        // Remove used token
+        _resetTokens.Remove(normalizedEmail);
+
+        return true;
+    }
+
+    private static string GenerateResetToken()
+    {
+        var randomBytes = new byte[32];
+        using (var rng = RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(randomBytes);
+        }
+        return Convert.ToBase64String(randomBytes);
     }
 }

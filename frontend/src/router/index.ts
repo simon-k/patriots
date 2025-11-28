@@ -23,6 +23,12 @@ const router = createRouter({
       meta: { requiresAuth: false },
     },
     {
+      path: '/reset-password',
+      name: 'reset-password',
+      component: () => import('@/views/PasswordResetView.vue'),
+      meta: { requiresAuth: false },
+    },
+    {
       path: '/profile',
       name: 'profile',
       component: () => import('@/views/ProfileView.vue'),

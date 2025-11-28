@@ -75,4 +75,25 @@ public class AuthController : ControllerBase
 
         return Ok(response);
     }
+
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
+    {
+        // Always return success to prevent email enumeration attacks
+        await _authService.InitiatePasswordResetAsync(request.Email);
+        return Ok(new { message = "If an account exists with this email, a password reset link has been sent." });
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordRequest request)
+    {
+        var success = await _authService.ResetPasswordAsync(request.Email, request.Token, request.NewPassword);
+        
+        if (!success)
+        {
+            return BadRequest(new { message = "Invalid or expired reset token" });
+        }
+
+        return Ok(new { message = "Password has been reset successfully" });
+    }
 }

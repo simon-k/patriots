@@ -24,6 +24,15 @@
       {{ errors.general }}
     </div>
     
+    <div class="flex items-center justify-between mb-2">
+      <router-link 
+        to="/reset-password" 
+        class="text-sm text-patriots-navy hover:text-patriots-red transition-colors"
+      >
+        Forgot password?
+      </router-link>
+    </div>
+    
     <AppButton
       type="submit"
       :disabled="isLoading"
