@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using PatriotsSocial.Core.Services;
-
+ 
 namespace PatriotsSocial.Infrastructure.Email;
 
 /// <summary>
