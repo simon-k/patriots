@@ -6,6 +6,7 @@ public class ReplyResponse
     public required string PostId { get; set; }
     public required string AuthorId { get; set; }
     public required string AuthorUsername { get; set; }
+    public string? AuthorProfilePictureUrl { get; set; }
     public required string Content { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

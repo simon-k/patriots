@@ -5,6 +5,7 @@ export interface Reply {
   postId: string
   authorId: string
   authorUsername: string
+  authorProfilePictureUrl?: string
   content: string
   createdAt: string
   updatedAt: string

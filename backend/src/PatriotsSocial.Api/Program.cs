@@ -69,7 +69,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             },
             OnTokenValidated = context =>
             {
-                Console.WriteLine($"[JWT] Token validated for user: {context.Principal?.FindFirst(ClaimTypes.Name)?.Value}");
                 return Task.CompletedTask;
             }
         };

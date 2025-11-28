@@ -11,10 +11,12 @@ namespace PatriotsSocial.Api.Controllers;
 public class PostsController : ControllerBase
 {
     private readonly IPostService _postService;
+    private readonly IUserService _userService;
 
-    public PostsController(IPostService postService)
+    public PostsController(IPostService postService, IUserService userService)
     {
         _postService = postService;
+        _userService = userService;
     }
 
     private string GetCurrentUserId()
@@ -40,28 +42,15 @@ public class PostsController : ControllerBase
 
         var (posts, nextToken) = await _postService.GetAllPostsAsync(limit, continuationToken);
 
+        var postResponses = new List<PostResponse>();
+        foreach (var post in posts)
+        {
+            postResponses.Add(await MapToPostResponse(post));
+        }
+
         var response = new PostListResponse
         {
-            Posts = posts.Select(p => new PostResponse
-            {
-                Id = p.Id,
-                AuthorId = p.AuthorId,
-                AuthorUsername = p.AuthorUsername,
-                Title = p.Title,
-                Content = p.Content,
-                CreatedAt = p.CreatedAt,
-                UpdatedAt = p.UpdatedAt,
-                IsEdited = p.IsEdited,
-                ReplyCount = p.ReplyCount,
-                ReactionCounts = new ReactionCountsDto
-                {
-                    Like = p.ReactionCounts.Like,
-                    Love = p.ReactionCounts.Love,
-                    Celebrate = p.ReactionCounts.Celebrate,
-                    Insightful = p.ReactionCounts.Insightful,
-                    Total = p.ReactionCounts.Total
-                }
-            }).ToList(),
+            Posts = postResponses,
             ContinuationToken = nextToken,
             Count = posts.Count
         };
@@ -80,26 +69,7 @@ public class PostsController : ControllerBase
             return NotFound(new { message = "Post not found" });
         }
 
-        var response = new PostResponse
-        {
-            Id = post.Id,
-            AuthorId = post.AuthorId,
-            AuthorUsername = post.AuthorUsername,
-            Title = post.Title,
-            Content = post.Content,
-            CreatedAt = post.CreatedAt,
-            UpdatedAt = post.UpdatedAt,
-            IsEdited = post.IsEdited,
-            ReplyCount = post.ReplyCount,
-            ReactionCounts = new ReactionCountsDto
-            {
-                Like = post.ReactionCounts.Like,
-                Love = post.ReactionCounts.Love,
-                Celebrate = post.ReactionCounts.Celebrate,
-                Insightful = post.ReactionCounts.Insightful,
-                Total = post.ReactionCounts.Total
-            }
-        };
+        var response = await MapToPostResponse(post);
 
         return Ok(response);
     }
@@ -113,26 +83,7 @@ public class PostsController : ControllerBase
 
         var post = await _postService.CreatePostAsync(userId, username, request.Title, request.Content);
 
-        var response = new PostResponse
-        {
-            Id = post.Id,
-            AuthorId = post.AuthorId,
-            AuthorUsername = post.AuthorUsername,
-            Title = post.Title,
-            Content = post.Content,
-            CreatedAt = post.CreatedAt,
-            UpdatedAt = post.UpdatedAt,
-            IsEdited = post.IsEdited,
-            ReplyCount = post.ReplyCount,
-            ReactionCounts = new ReactionCountsDto
-            {
-                Like = post.ReactionCounts.Like,
-                Love = post.ReactionCounts.Love,
-                Celebrate = post.ReactionCounts.Celebrate,
-                Insightful = post.ReactionCounts.Insightful,
-                Total = post.ReactionCounts.Total
-            }
-        };
+        var response = await MapToPostResponse(post);
 
         return CreatedAtAction(nameof(GetPost), new { postId = post.Id }, response);
     }
@@ -147,26 +98,7 @@ public class PostsController : ControllerBase
         {
             var post = await _postService.UpdatePostAsync(postId, userId, request.Title, request.Content);
 
-            var response = new PostResponse
-            {
-                Id = post.Id,
-                AuthorId = post.AuthorId,
-                AuthorUsername = post.AuthorUsername,
-                Title = post.Title,
-                Content = post.Content,
-                CreatedAt = post.CreatedAt,
-                UpdatedAt = post.UpdatedAt,
-                IsEdited = post.IsEdited,
-                ReplyCount = post.ReplyCount,
-                ReactionCounts = new ReactionCountsDto
-                {
-                    Like = post.ReactionCounts.Like,
-                    Love = post.ReactionCounts.Love,
-                    Celebrate = post.ReactionCounts.Celebrate,
-                    Insightful = post.ReactionCounts.Insightful,
-                    Total = post.ReactionCounts.Total
-                }
-            };
+            var response = await MapToPostResponse(post);
 
             return Ok(response);
         }
@@ -199,5 +131,32 @@ public class PostsController : ControllerBase
         {
             return Forbid(ex.Message);
         }
+    }
+
+    private async Task<PostResponse> MapToPostResponse(PatriotsSocial.Core.Entities.Post post)
+    {
+        var author = await _userService.GetByIdAsync(post.AuthorId);
+        
+        return new PostResponse
+        {
+            Id = post.Id,
+            AuthorId = post.AuthorId,
+            AuthorUsername = post.AuthorUsername,
+            AuthorProfilePictureUrl = author?.ProfilePictureUrl,
+            Title = post.Title,
+            Content = post.Content,
+            CreatedAt = post.CreatedAt,
+            UpdatedAt = post.UpdatedAt,
+            IsEdited = post.IsEdited,
+            ReplyCount = post.ReplyCount,
+            ReactionCounts = new ReactionCountsDto
+            {
+                Like = post.ReactionCounts.Like,
+                Love = post.ReactionCounts.Love,
+                Celebrate = post.ReactionCounts.Celebrate,
+                Insightful = post.ReactionCounts.Insightful,
+                Total = post.ReactionCounts.Total
+            }
+        };
     }
 }

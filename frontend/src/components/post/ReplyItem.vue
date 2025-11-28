@@ -2,8 +2,19 @@
   <div class="reply-item bg-white rounded-lg p-4 border border-gray-200 hover:border-patriots-navy transition-colors">
     <div class="flex items-start justify-between mb-3">
       <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-full bg-patriots-navy flex items-center justify-center text-white text-sm font-bold">
-          {{ authorInitial }}
+        <div class="w-8 h-8 rounded-full overflow-hidden bg-patriots-navy flex-shrink-0">
+          <img 
+            v-if="reply.authorProfilePictureUrl" 
+            :src="reply.authorProfilePictureUrl" 
+            :alt="reply.authorUsername"
+            class="w-full h-full object-cover"
+          />
+          <div 
+            v-else 
+            class="w-full h-full flex items-center justify-center text-white text-sm font-bold"
+          >
+            {{ authorInitial }}
+          </div>
         </div>
         <div>
           <span class="font-semibold text-patriots-navy">{{ reply.authorUsername }}</span>

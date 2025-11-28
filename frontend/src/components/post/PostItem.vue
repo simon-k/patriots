@@ -2,8 +2,19 @@
   <div class="post-item bg-white rounded-lg shadow-md p-6 border border-patriots-silver hover:border-patriots-navy transition-colors">
     <div class="flex items-start justify-between mb-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-patriots-navy flex items-center justify-center text-white font-bold">
-          {{ authorInitial }}
+        <div class="w-10 h-10 rounded-full overflow-hidden bg-patriots-navy flex-shrink-0">
+          <img 
+            v-if="post.authorProfilePictureUrl" 
+            :src="post.authorProfilePictureUrl" 
+            :alt="post.authorUsername"
+            class="w-full h-full object-cover"
+          />
+          <div 
+            v-else 
+            class="w-full h-full flex items-center justify-center text-white font-bold"
+          >
+            {{ authorInitial }}
+          </div>
         </div>
         <div>
           <p class="font-semibold text-patriots-navy">{{ post.authorUsername }}</p>

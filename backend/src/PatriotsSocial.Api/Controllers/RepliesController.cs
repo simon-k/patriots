@@ -11,10 +11,12 @@ namespace PatriotsSocial.Api.Controllers;
 public class RepliesController : ControllerBase
 {
     private readonly IReplyService _replyService;
+    private readonly IUserService _userService;
 
-    public RepliesController(IReplyService replyService)
+    public RepliesController(IReplyService replyService, IUserService userService)
     {
         _replyService = replyService;
+        _userService = userService;
     }
 
     /// <summary>
@@ -26,25 +28,31 @@ public class RepliesController : ControllerBase
     {
         var replies = await _replyService.GetRepliesByPostIdAsync(postId);
 
-        var response = replies.Select(r => new ReplyResponse
+        var response = new List<ReplyResponse>();
+        foreach (var r in replies)
         {
-            Id = r.Id,
-            PostId = r.PostId,
-            AuthorId = r.AuthorId,
-            AuthorUsername = r.AuthorUsername,
-            Content = r.Content,
-            CreatedAt = r.CreatedAt,
-            UpdatedAt = r.UpdatedAt,
-            IsEdited = r.IsEdited,
-            ReactionCounts = new ReactionCountsDto
+            var author = await _userService.GetByIdAsync(r.AuthorId);
+            response.Add(new ReplyResponse
             {
-                Like = r.ReactionCounts.Like,
-                Love = r.ReactionCounts.Love,
-                Celebrate = r.ReactionCounts.Celebrate,
-                Insightful = r.ReactionCounts.Insightful,
-                Total = r.ReactionCounts.Total
-            }
-        }).ToList();
+                Id = r.Id,
+                PostId = r.PostId,
+                AuthorId = r.AuthorId,
+                AuthorUsername = r.AuthorUsername,
+                AuthorProfilePictureUrl = author?.ProfilePictureUrl,
+                Content = r.Content,
+                CreatedAt = r.CreatedAt,
+                UpdatedAt = r.UpdatedAt,
+                IsEdited = r.IsEdited,
+                ReactionCounts = new ReactionCountsDto
+                {
+                    Like = r.ReactionCounts.Like,
+                    Love = r.ReactionCounts.Love,
+                    Celebrate = r.ReactionCounts.Celebrate,
+                    Insightful = r.ReactionCounts.Insightful,
+                    Total = r.ReactionCounts.Total
+                }
+            });
+        }
 
         return Ok(response);
     }
@@ -60,6 +68,7 @@ public class RepliesController : ControllerBase
         var username = GetCurrentUsername();
 
         var reply = await _replyService.CreateReplyAsync(postId, userId, username, request.Content);
+        var author = await _userService.GetByIdAsync(userId);
 
         var response = new ReplyResponse
         {
@@ -67,6 +76,7 @@ public class RepliesController : ControllerBase
             PostId = reply.PostId,
             AuthorId = reply.AuthorId,
             AuthorUsername = reply.AuthorUsername,
+            AuthorProfilePictureUrl = author?.ProfilePictureUrl,
             Content = reply.Content,
             CreatedAt = reply.CreatedAt,
             UpdatedAt = reply.UpdatedAt,
@@ -102,12 +112,14 @@ public class RepliesController : ControllerBase
                 return NotFound(new { message = "Reply not found" });
             }
 
+            var author = await _userService.GetByIdAsync(userId);
             var response = new ReplyResponse
             {
                 Id = reply.Id,
                 PostId = reply.PostId,
                 AuthorId = reply.AuthorId,
                 AuthorUsername = reply.AuthorUsername,
+                AuthorProfilePictureUrl = author?.ProfilePictureUrl,
                 Content = reply.Content,
                 CreatedAt = reply.CreatedAt,
                 UpdatedAt = reply.UpdatedAt,
