@@ -31,10 +31,17 @@ public class PostsController : ControllerBase
             ?? throw new UnauthorizedAccessException("Username not found in token");
     }
 
+    /// <summary>
+    /// Get all posts with pagination support
+    /// </summary>
+    /// <param name="limit">Number of posts to return (1-100, default: 20)</param>
+    /// <param name="continuationToken">Token for fetching next page of results</param>
+    /// <returns>Paginated list of posts with continuation token</returns>
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> GetAllPosts([FromQuery] int limit = 20, [FromQuery] string? continuationToken = null)
     {
+        // Validate limit parameter
         if (limit < 1 || limit > 100)
         {
             return BadRequest(new { message = "Limit must be between 1 and 100" });
