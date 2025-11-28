@@ -285,7 +285,6 @@
 - [X] T161 [US1] Add POST /api/auth/forgot-password and POST /api/auth/reset-password endpoints in backend/src/PatriotsSocial.Api/Endpoints/AuthEndpoints.cs
 - [X] T162 [P] Add PasswordResetForm component in frontend/src/components/auth/PasswordResetForm.vue
 - [ ] T163 [P] Add rate limiting middleware in backend/src/PatriotsSocial.Api/Middleware/RateLimitingMiddleware.cs to prevent spam
-- [ ] T164 [P] Add content moderation checks in PostService and ReplyService (profanity filter, URL validation)
 - [X] T165 [P] Add pagination support to GET /api/posts with limit (default 20, max 100) and continuationToken
 - [ ] T166 [P] Create Azure Bicep templates in infrastructure/bicep/main.bicep for CosmosDB, Blob Storage, Container Apps, Key Vault
 - [ ] T167 [P] Create GitHub Actions workflow in infrastructure/.github/workflows/backend-ci.yml for backend CI/CD (build, test, deploy)

@@ -524,7 +524,6 @@ Hex values:
 
 **Remaining Tasks:**
 - ⏳ Rate limiting middleware (T163)
-- ⏳ Content moderation (T164)
 - ⏳ Azure Bicep templates (T166)
 - ⏳ CI/CD workflows (T167-T168)
 - ⏳ Quickstart validation (T172)
