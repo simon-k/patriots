@@ -1,5 +1,3 @@
-using System;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using PatriotsSocial.Core.Services;
@@ -32,7 +30,7 @@ public class AzureEmailService : IEmailService
         {
             var resetUrl = string.Format(_resetUrlTemplate, resetToken);
             
-            var subject = "Reset Your Patriots Social Password";
+            //var subject = "Reset Your Patriots Social Password";
             var htmlBody = $@"
                 <html>
                 <body style='font-family: Arial, sans-serif; color: #002244;'>
@@ -101,7 +99,7 @@ Patriots Social - Go Pats!";
     {
         try
         {
-            var subject = "Welcome to Patriots Social!";
+            //var subject = "Welcome to Patriots Social!";
             var htmlBody = $@"
                 <html>
                 <body style='font-family: Arial, sans-serif; color: #002244;'>
