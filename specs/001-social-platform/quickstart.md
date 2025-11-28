@@ -1,8 +1,8 @@
 # Quickstart: Patriots Social Platform
 
-**Last Updated**: 2025-11-26  
+**Last Updated**: 2025-11-28  
 **For**: New developers joining the project
-**Status**: Phase 5 Complete - User Story 3 (Replying to Posts) ✅
+**Status**: All User Stories Complete + Password Reset ✅
 
 ## Overview
 
@@ -181,11 +181,16 @@ Open your browser and navigate to `http://localhost:5173`
    - Navigate to `/login`
    - Authenticate with credentials
    - Should redirect to profile page
-6. **Can view profile**: 
+6. **Can reset password**:
+   - Click "Forgot password?" on login page
+   - Enter email address
+   - Receive confirmation message
+   - (With email service configured: receive reset link via email)
+7. **Can view profile**: 
    - Visit `/profile` (must be logged in)
    - See user information, edit profile, upload profile picture
-7. **Can logout**: Click logout button, should redirect to login
-8. **Backend responds**: Check browser DevTools Network tab for API calls to `/api/auth/*` and `/api/users/*`
+8. **Can logout**: Click logout button, should redirect to login
+9. **Backend responds**: Check browser DevTools Network tab for API calls to `/api/auth/*` and `/api/users/*`
 
 ## Project Structure
 
@@ -414,7 +419,7 @@ Hex values:
 
 ## Current Implementation Status
 
-### ✅ Completed (Phase 1-5)
+### ✅ Completed (Phase 1-5 + Partial Phase 8)
 
 **Phase 1: Project Setup (T001-T010)**
 - .NET 9 solution with 3 projects (Api, Core, Infrastructure)
@@ -444,6 +449,7 @@ Hex values:
 - ✅ Frontend auth services
 - ✅ Login and Register forms
 - ✅ Profile page with edit and picture upload
+- ✅ Password reset functionality (forgot password + reset with token)
 - ✅ All routes configured
 
 **Phase 4: User Story 2 - Creating and Reading Posts (T077-T104)** ✅
@@ -503,6 +509,9 @@ Hex values:
 
 **Completed Features:**
 - ✅ Health check endpoint (GET /api/health)
+- ✅ Password reset workflow (IEmailService, AzureEmailService, forgot-password/reset-password endpoints)
+- ✅ Password reset form with two-step flow (request → reset)
+- ✅ "Forgot password?" link on login page
 - ✅ Backend Dockerfile with multi-stage build
 - ✅ Frontend Dockerfile with nginx and security headers
 - ✅ README.md updated with architecture and deployment
@@ -510,13 +519,14 @@ Hex values:
 - ✅ Performance optimization (lazy routes, code splitting)
 - ✅ Security hardening (CSP headers, HTML sanitization)
 - ✅ Code review completed (DRY principles, Patriots branding)
+- ✅ .prettierignore file created for frontend
 
 **Remaining Tasks:**
-- ⏳ Password reset workflow (T159-T162)
 - ⏳ Rate limiting middleware (T163)
 - ⏳ Pagination improvements (T165)
 - ⏳ Azure Bicep templates (T166)
 - ⏳ CI/CD workflows (T167-T168)
+- ⏳ Quickstart validation (T172)
 - ⏳ Documentation (JSDoc/XML comments) (T177)
 - ⏳ End-to-end testing (T178)
 
