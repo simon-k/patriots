@@ -309,6 +309,476 @@ cd backend
 dotnet publish -c Release -o ./publish
 ```
 
+## Deploying to Azure
+
+This section covers deploying the Patriots Social Platform to Azure using the provided Bicep infrastructure templates.
+
+### Prerequisites for Deployment
+
+1. **Azure CLI** installed and authenticated
+2. **Azure subscription** with appropriate permissions
+3. **Docker** for building container images
+4. **Azure Container Registry** (ACR) for hosting images (optional for dev, required for prod)
+
+### Step 1: Prepare Azure Environment
+
+#### Login to Azure
+
+```bash
+# Login to Azure
+az login
+
+# Set your subscription
+az account set --subscription "<your-subscription-id>"
+
+# Verify current subscription
+az account show
+```
+
+#### Create Resource Groups
+
+```bash
+# Development environment
+az group create \
+  --name rg-patriots-social-dev \
+  --location swedencentral
+
+# Production environment (when ready)
+az group create \
+  --name rg-patriots-social-prod \
+  --location swedencentral
+```
+
+### Step 2: Generate Secrets
+
+Generate a secure JWT secret key (minimum 32 characters):
+
+```bash
+# macOS/Linux
+openssl rand -base64 32
+
+# Windows PowerShell
+[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Minimum 0 -Maximum 256 }))
+```
+
+**Save this value securely** - you'll need it for deployment.
+
+### Step 3: Build and Push Container Images
+
+#### Option A: Use Default Images (Quick Start)
+
+For initial testing, the Bicep templates use default Microsoft sample images. Skip to Step 4.
+
+#### Option B: Build Custom Images (Recommended for Production)
+
+**Set up Azure Container Registry:**
+
+```bash
+# Create ACR
+az acr create \
+  --resource-group rg-patriots-social-dev \
+  --name patriotssocialacr \
+  --sku Basic
+
+# Login to ACR
+az acr login --name patriotssocialacr
+```
+
+**Build and push backend image:**
+
+```bash
+cd backend
+
+# Build image
+docker build -t patriots-social-backend:latest -f Dockerfile .
+
+# Tag for ACR
+docker tag patriots-social-backend:latest \
+  patriotssocialacr.azurecr.io/patriots-social-backend:latest
+
+# Push to ACR
+docker push patriotssocialacr.azurecr.io/patriots-social-backend:latest
+```
+
+**Build and push frontend image:**
+
+```bash
+cd ../frontend
+
+# Build image (with production API URL as build arg)
+docker build \
+  --build-arg VITE_API_BASE_URL=https://patriots-social-backend-dev.azurecontainerapps.io \
+  -t patriots-social-frontend:latest \
+  -f Dockerfile .
+
+# Tag for ACR
+docker tag patriots-social-frontend:latest \
+  patriotssocialacr.azurecr.io/patriots-social-frontend:latest
+
+# Push to ACR
+docker push patriotssocialacr.azurecr.io/patriots-social-frontend:latest
+```
+
+### Step 4: Deploy Infrastructure
+
+Navigate to infrastructure directory:
+
+```bash
+cd infrastructure/bicep
+```
+
+#### Deploy Development Environment
+
+```bash
+# Deploy with inline parameters (quick start)
+az deployment group create \
+  --resource-group rg-patriots-social-dev \
+  --template-file main.bicep \
+  --parameters environment=dev \
+               projectName=patriots-social \
+               jwtSecretKey="<your-jwt-secret-from-step-2>" \
+               backendImage="mcr.microsoft.com/dotnet/samples:aspnetapp" \
+               frontendImage="nginx:alpine"
+```
+
+**Or use parameter file:**
+
+1. Edit `main.parameters.dev.json` to update values
+2. Deploy:
+
+```bash
+az deployment group create \
+  --resource-group rg-patriots-social-dev \
+  --template-file main.bicep \
+  --parameters main.parameters.dev.json \
+  --parameters jwtSecretKey="<your-jwt-secret>"
+```
+
+**Deployment takes approximately 10-15 minutes.**
+
+### Step 5: Retrieve Deployment Information
+
+After successful deployment, get the output values:
+
+```bash
+az deployment group show \
+  --resource-group rg-patriots-social-dev \
+  --name main \
+  --query properties.outputs
+```
+
+Key outputs you'll receive:
+- `backendUrl` - Your backend API endpoint
+- `frontendUrl` - Your frontend application URL
+- `cosmosDbConnectionString` - CosmosDB connection string
+- `storageConnectionString` - Blob storage connection string
+- `keyVaultName` - Key Vault name
+
+**Save these values!** You'll need them for configuration and monitoring.
+
+### Step 6: Update Container Apps with Your Images
+
+If you built custom images in Step 3, you need to grant the Container Apps access to pull from ACR:
+
+**Step 6.1: Enable Managed Identity on Container Apps**
+
+First, enable system-assigned managed identity on both container apps:
+
+```bash
+# Enable managed identity on backend container app
+az containerapp identity assign \
+  --name patriots-social-backend-dev \
+  --resource-group rg-patriots-social-dev \
+  --system-assigned
+
+# Enable managed identity on frontend container app
+az containerapp identity assign \
+  --name patriots-social-frontend-dev \
+  --resource-group rg-patriots-social-dev \
+  --system-assigned
+```
+
+**Step 6.2: Grant ACR Pull Access**
+
+Now retrieve the managed identity principal IDs and grant ACR access:
+
+```bash
+# Get the Container App's managed identity principal ID
+BACKEND_PRINCIPAL_ID=$(az containerapp identity show \
+  --name patriots-social-backend-dev \
+  --resource-group rg-patriots-social-dev \
+  --query principalId -o tsv)
+
+FRONTEND_PRINCIPAL_ID=$(az containerapp identity show \
+  --name patriots-social-frontend-dev \
+  --resource-group rg-patriots-social-dev \
+  --query principalId -o tsv)
+
+# Verify the IDs are set (should see GUIDs)
+echo "Backend Principal ID: $BACKEND_PRINCIPAL_ID"
+echo "Frontend Principal ID: $FRONTEND_PRINCIPAL_ID"
+
+# Get ACR resource ID
+ACR_ID=$(az acr show \
+  --name patriotssocialacr \
+  --resource-group rg-patriots-social-dev \
+  --query id -o tsv)
+
+echo "ACR ID: $ACR_ID"
+
+# Assign AcrPull role to backend container app
+az role assignment create \
+  --assignee $BACKEND_PRINCIPAL_ID \
+  --role AcrPull \
+  --scope $ACR_ID
+
+# Assign AcrPull role to frontend container app
+az role assignment create \
+  --assignee $FRONTEND_PRINCIPAL_ID \
+  --role AcrPull \
+  --scope $ACR_ID
+
+# Wait a moment for role assignments to propagate
+echo "Waiting 30 seconds for role assignments to propagate..."
+sleep 30
+```
+
+**Step 6.3: Update Container Apps with Custom Images**
+
+Now update the container apps with your custom images:
+
+```bash
+# Update backend container app
+az containerapp update \
+  --name patriots-social-backend-dev \
+  --resource-group rg-patriots-social-dev \
+  --image patriotssocialacr.azurecr.io/patriots-social-backend:latest
+
+# Update frontend container app
+az containerapp update \
+  --name patriots-social-frontend-dev \
+  --resource-group rg-patriots-social-dev \
+  --image patriotssocialacr.azurecr.io/patriots-social-frontend:latest
+```
+
+**Note**: The image names should match what you pushed to ACR. If you're getting "repository not found" errors, verify the exact image name with:
+
+```bash
+az acr repository list --name patriotssocialacr --output table
+```
+
+### Step 7: Verify Deployment
+
+**Check backend health:**
+
+```bash
+# Get backend URL from outputs
+BACKEND_URL=$(az deployment group show \
+  --resource-group rg-patriots-social-dev \
+  --name main \
+  --query properties.outputs.backendUrl.value -o tsv)
+
+# Test health endpoint
+curl $BACKEND_URL/health
+```
+
+**Visit frontend:**
+
+```bash
+# Get frontend URL
+FRONTEND_URL=$(az deployment group show \
+  --resource-group rg-patriots-social-dev \
+  --name main \
+  --query properties.outputs.frontendUrl.value -o tsv)
+
+echo "Frontend: $FRONTEND_URL"
+```
+
+Open the frontend URL in your browser and verify the application loads.
+
+### Monitoring Deployed Application
+
+**View container logs:**
+
+```bash
+# Backend logs
+az containerapp logs show \
+  --name patriots-social-backend-dev \
+  --resource-group rg-patriots-social-dev \
+  --follow
+
+# Frontend logs
+az containerapp logs show \
+  --name patriots-social-frontend-dev \
+  --resource-group rg-patriots-social-dev \
+  --follow
+```
+
+**Check Application Insights:**
+
+```bash
+# Get instrumentation key
+az monitor app-insights component show \
+  --app patriots-social-insights-dev \
+  --resource-group rg-patriots-social-dev \
+  --query instrumentationKey -o tsv
+```
+
+Visit Azure Portal → Application Insights to view metrics, logs, and performance data.
+
+### Scaling Your Application
+
+**Manual scaling:**
+
+```bash
+# Scale backend
+az containerapp update \
+  --name patriots-social-backend-dev \
+  --resource-group rg-patriots-social-dev \
+  --min-replicas 2 \
+  --max-replicas 10
+
+# Scale frontend
+az containerapp update \
+  --name patriots-social-frontend-dev \
+  --resource-group rg-patriots-social-dev \
+  --min-replicas 1 \
+  --max-replicas 5
+```
+
+Auto-scaling is already configured based on HTTP requests (100 concurrent requests per replica).
+
+### Updating Your Application
+
+**After making code changes:**
+
+1. Build new images with version tags:
+   ```bash
+   docker build -t patriotssocialacr.azurecr.io/patriots-social-backend:v1.1.0 .
+   docker push patriotssocialacr.azurecr.io/patriots-social-backend:v1.1.0
+   ```
+
+2. Update container app:
+   ```bash
+   az containerapp update \
+     --name patriots-social-backend-dev \
+     --resource-group rg-patriots-social-dev \
+     --image patriotssocialacr.azurecr.io/patriots-social-backend:v1.1.0
+   ```
+
+### Managing Secrets
+
+**Store additional secrets in Key Vault:**
+
+```bash
+# Get Key Vault name from deployment outputs
+KV_NAME=$(az deployment group show \
+  --resource-group rg-patriots-social-dev \
+  --name main \
+  --query properties.outputs.keyVaultName.value -o tsv)
+
+# Add a secret
+az keyvault secret set \
+  --vault-name $KV_NAME \
+  --name EmailServiceApiKey \
+  --value "<your-email-api-key>"
+
+# List all secrets
+az keyvault secret list --vault-name $KV_NAME
+```
+
+### Cost Management
+
+**View estimated costs:**
+
+```bash
+# Check resource group costs
+az consumption usage list \
+  --resource-group rg-patriots-social-dev \
+  --start-date 2025-11-01 \
+  --end-date 2025-11-30
+```
+
+**Cost optimization tips:**
+- **Development**: Container Apps scale to zero when not in use
+- **CosmosDB**: Uses serverless tier (pay per request)
+- **Storage**: Standard LRS for local redundancy
+- **Estimated dev cost**: $10-50/month (depending on usage)
+
+### Cleanup Resources
+
+**⚠️ WARNING: This deletes everything!**
+
+```bash
+# Delete entire resource group
+az group delete \
+  --name rg-patriots-social-dev \
+  --yes \
+  --no-wait
+```
+
+**Delete specific resources only:**
+
+```bash
+# Delete just the container apps
+az containerapp delete \
+  --name patriots-social-backend-dev \
+  --resource-group rg-patriots-social-dev \
+  --yes
+
+az containerapp delete \
+  --name patriots-social-frontend-dev \
+  --resource-group rg-patriots-social-dev \
+  --yes
+```
+
+### Production Deployment Checklist
+
+Before deploying to production:
+
+- [ ] Use custom domain names
+- [ ] Enable HTTPS with valid SSL certificates
+- [ ] Configure production secrets in Key Vault
+- [ ] Enable zone redundancy (included in prod templates)
+- [ ] Set up Azure Front Door or Application Gateway
+- [ ] Configure backup retention policies
+- [ ] Enable Azure Defender for Cloud
+- [ ] Set up monitoring alerts
+- [ ] Configure log retention (90 days for prod)
+- [ ] Test disaster recovery procedures
+- [ ] Document rollback procedures
+- [ ] Set up CI/CD pipelines (T167-T168)
+
+### Troubleshooting Deployment
+
+**Issue: Storage account name not available**
+```bash
+# Storage names must be globally unique, add random suffix
+RANDOM_SUFFIX=$(openssl rand -hex 4)
+storageAccountName="patriotsstorage${RANDOM_SUFFIX}"
+```
+
+**Issue: Container Apps not starting**
+```bash
+# Check logs for errors
+az containerapp logs show \
+  --name patriots-social-backend-dev \
+  --resource-group rg-patriots-social-dev \
+  --tail 100
+```
+
+**Issue: Can't access Key Vault**
+```bash
+# Grant yourself access
+USER_ID=$(az ad signed-in-user show --query id -o tsv)
+az role assignment create \
+  --role "Key Vault Secrets Officer" \
+  --assignee $USER_ID \
+  --scope "/subscriptions/<subscription-id>/resourceGroups/rg-patriots-social-dev/providers/Microsoft.KeyVault/vaults/$KV_NAME"
+```
+
+For more detailed deployment documentation, see: `infrastructure/bicep/README.md`
+
 ## Development Workflow
 
 1. **Pick a task** from `specs/001-social-platform/tasks.md` (once created)
@@ -522,9 +992,9 @@ Hex values:
 - ✅ .prettierignore file created for frontend
 - ✅ Pagination fully implemented (limit 1-100, continuation tokens, XML docs)
 - ✅ Rate limiting middleware (.NET 9 built-in rate limiter with multiple policies)
+- ✅ Azure Bicep templates (CosmosDB, Blob Storage, Container Apps, Key Vault, App Insights)
 
 **Remaining Tasks:**
-- ⏳ Azure Bicep templates (T166)
 - ⏳ CI/CD workflows (T167-T168)
 - ⏳ Quickstart validation (T172)
 - ⏳ Documentation (JSDoc/XML comments) (T177)

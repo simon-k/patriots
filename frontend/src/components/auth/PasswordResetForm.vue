@@ -115,7 +115,7 @@ if (resetToken) {
 }
 
 const passwordMismatch = computed(() => {
-  return newPassword.value && confirmPassword.value && newPassword.value !== confirmPassword.value
+  return !!(newPassword.value && confirmPassword.value && newPassword.value !== confirmPassword.value)
 })
 
 async function requestReset() {

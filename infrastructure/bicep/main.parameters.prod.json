@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environment": {
+      "value": "prod"
+    },
+    "projectName": {
+      "value": "patriots-social"
+    },
+    "jwtSecretKey": {
+      "reference": {
+        "keyVault": {
+          "id": "/subscriptions/<subscription-id>/resourceGroups/<rg-name>/providers/Microsoft.KeyVault/vaults/<kv-name>"
+        },
+        "secretName": "JwtSecretKey"
+      }
+    },
+    "cosmosDbAccountName": {
+      "value": "patriots-social-cosmos-prod"
+    },
+    "storageAccountName": {
+      "value": "patriotssocialstorageprod"
+    },
+    "keyVaultName": {
+      "value": "patriots-social-kv-prod"
+    },
+    "containerAppsEnvironmentName": {
+      "value": "patriots-social-env-prod"
+    },
+    "backendImage": {
+      "value": "<your-acr>.azurecr.io/patriots-social-backend:latest"
+    },
+    "frontendImage": {
+      "value": "<your-acr>.azurecr.io/patriots-social-frontend:latest"
+    },
+    "enableApplicationInsights": {
+      "value": true
+    }
+  }
+}
