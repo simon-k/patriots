@@ -514,7 +514,6 @@ Hex values:
 **Remaining Tasks:**
 - ⏳ Password reset workflow (T159-T162)
 - ⏳ Rate limiting middleware (T163)
-- ⏳ Content moderation (T164)
 - ⏳ Pagination improvements (T165)
 - ⏳ Azure Bicep templates (T166)
 - ⏳ CI/CD workflows (T167-T168)
@@ -526,7 +525,6 @@ Hex values:
 **Upcoming Features:**
 - Password reset email workflow
 - Rate limiting and spam prevention
-- Content moderation and profanity filtering
 - Azure infrastructure templates
 - Automated CI/CD pipelines
 - Comprehensive documentation
