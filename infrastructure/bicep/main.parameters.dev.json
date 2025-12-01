@@ -25,14 +25,20 @@
     "keyVaultName": {
       "value": "patriots-social-kv-dev"
     },
-    "containerAppsEnvironmentName": {
-      "value": "patriots-social-env-dev"
+    "appServicePlanName": {
+      "value": "patriots-social-plan-dev"
     },
-    "backendImage": {
-      "value": "mcr.microsoft.com/dotnet/samples:aspnetapp"
+    "appServiceName": {
+      "value": "patriots-social-api-dev"
     },
-    "frontendImage": {
-      "value": "nginx:alpine"
+    "staticWebAppName": {
+      "value": "patriots-social-web-dev"
+    },
+    "repositoryUrl": {
+      "value": ""
+    },
+    "repositoryBranch": {
+      "value": "main"
     },
     "enableApplicationInsights": {
       "value": true

@@ -1,0 +1,198 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.39.26.7824",
+      "templateHash": "11935149227043472313"
+    }
+  },
+  "parameters": {
+    "appServicePlanName": {
+      "type": "string",
+      "metadata": {
+        "description": "App Service Plan name"
+      }
+    },
+    "appServiceName": {
+      "type": "string",
+      "metadata": {
+        "description": "App Service name"
+      }
+    },
+    "location": {
+      "type": "string",
+      "metadata": {
+        "description": "Location for resources"
+      }
+    },
+    "environment": {
+      "type": "string",
+      "metadata": {
+        "description": "Environment type"
+      }
+    },
+    "appServicePlanSku": {
+      "type": "object",
+      "defaultValue": "[if(equals(parameters('environment'), 'prod'), createObject('name', 'P1v3', 'tier', 'PremiumV3', 'capacity', 1), createObject('name', 'B1', 'tier', 'Basic', 'capacity', 1))]",
+      "metadata": {
+        "description": "App Service Plan SKU"
+      }
+    },
+    "cosmosDbConnectionString": {
+      "type": "securestring",
+      "metadata": {
+        "description": "CosmosDB connection string"
+      }
+    },
+    "storageConnectionString": {
+      "type": "securestring",
+      "metadata": {
+        "description": "Storage account connection string"
+      }
+    },
+    "jwtSecretKey": {
+      "type": "securestring",
+      "metadata": {
+        "description": "JWT secret key"
+      }
+    },
+    "jwtIssuer": {
+      "type": "string",
+      "metadata": {
+        "description": "JWT issuer"
+      }
+    },
+    "jwtAudience": {
+      "type": "string",
+      "metadata": {
+        "description": "JWT audience"
+      }
+    },
+    "applicationInsightsConnectionString": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Application Insights connection string"
+      }
+    },
+    "tags": {
+      "type": "object",
+      "metadata": {
+        "description": "Tags to apply to resources"
+      }
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Web/serverfarms",
+      "apiVersion": "2023-12-01",
+      "name": "[parameters('appServicePlanName')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "kind": "linux",
+      "sku": "[parameters('appServicePlanSku')]",
+      "properties": {
+        "reserved": true,
+        "zoneRedundant": "[equals(parameters('environment'), 'prod')]"
+      }
+    },
+    {
+      "type": "Microsoft.Web/sites",
+      "apiVersion": "2023-12-01",
+      "name": "[parameters('appServiceName')]",
+      "location": "[parameters('location')]",
+      "tags": "[union(parameters('tags'), createObject('tier', 'backend'))]",
+      "kind": "app,linux",
+      "identity": {
+        "type": "SystemAssigned"
+      },
+      "properties": {
+        "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', parameters('appServicePlanName'))]",
+        "httpsOnly": true,
+        "siteConfig": {
+          "linuxFxVersion": "DOTNETCORE|9.0",
+          "alwaysOn": "[equals(parameters('environment'), 'prod')]",
+          "http20Enabled": true,
+          "minTlsVersion": "1.2",
+          "ftpsState": "Disabled",
+          "healthCheckPath": "/health",
+          "cors": {
+            "allowedOrigins": [
+              "*"
+            ],
+            "supportCredentials": false
+          },
+          "appSettings": [
+            {
+              "name": "ASPNETCORE_ENVIRONMENT",
+              "value": "[if(equals(parameters('environment'), 'prod'), 'Production', 'Development')]"
+            },
+            {
+              "name": "ConnectionStrings__CosmosDB",
+              "value": "[parameters('cosmosDbConnectionString')]"
+            },
+            {
+              "name": "ConnectionStrings__AzureBlobStorage",
+              "value": "[parameters('storageConnectionString')]"
+            },
+            {
+              "name": "CosmosDb__DatabaseName",
+              "value": "PatriotsSocial"
+            },
+            {
+              "name": "Jwt__SecretKey",
+              "value": "[parameters('jwtSecretKey')]"
+            },
+            {
+              "name": "Jwt__Issuer",
+              "value": "[parameters('jwtIssuer')]"
+            },
+            {
+              "name": "Jwt__Audience",
+              "value": "[parameters('jwtAudience')]"
+            },
+            {
+              "name": "Jwt__ExpirationHours",
+              "value": "24"
+            },
+            {
+              "name": "AzureStorage__ContainerName",
+              "value": "profile-images"
+            },
+            {
+              "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+              "value": "[parameters('applicationInsightsConnectionString')]"
+            }
+          ]
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Web/serverfarms', parameters('appServicePlanName'))]"
+      ]
+    }
+  ],
+  "outputs": {
+    "appServiceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Web/sites', parameters('appServiceName'))]"
+    },
+    "appServiceName": {
+      "type": "string",
+      "value": "[parameters('appServiceName')]"
+    },
+    "appServiceUrl": {
+      "type": "string",
+      "value": "[format('https://{0}', reference(resourceId('Microsoft.Web/sites', parameters('appServiceName')), '2023-12-01').defaultHostName)]"
+    },
+    "appServicePrincipalId": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/sites', parameters('appServiceName')), '2023-12-01', 'full').identity.principalId]"
+    },
+    "appServicePlanId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Web/serverfarms', parameters('appServicePlanName'))]"
+    }
+  }
+}

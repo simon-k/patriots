@@ -90,7 +90,7 @@ Create `src/PatriotsSocial.Api/appsettings.Development.json` (not committed to G
     "Audience": "https://localhost:5173",
     "ExpirationHours": 24
   },
-  "AzureBlobStorage": {
+  "AzureStorage": {
     "ContainerName": "profile-images"
   },
   "Frontend": {
@@ -641,29 +641,56 @@ cd ../../../frontend
 # Install dependencies
 npm install
 
-# Build for production (get API URL from Step 4)
-VITE_API_BASE_URL=<your-app-service-url> npm run build
+# Get backend URL
+BACKEND_URL=$(az deployment group show \
+  --resource-group rg-patriots-social-dev \
+  --name main \
+  --query properties.outputs.backendUrl.value -o tsv)
+
+# Create production .env file
+echo "VITE_API_BASE_URL=$BACKEND_URL" > .env.production
+
+# Build for production
+npm run build
 ```
 
-**Deploy to Static Web App:**
+**Deploy to Static Web App using SWA CLI:**
 
 ```bash
 # Get Static Web App deployment token
-STATIC_WEB_APP_TOKEN=$(az staticwebapp secrets list \
-  --name patriots-social-frontend-dev \
+STATIC_WEB_APP_TOKEN=$(az deployment group show \
   --resource-group rg-patriots-social-dev \
-  --query properties.apiKey -o tsv)
+  --name main \
+  --query properties.outputs.staticWebAppDeploymentToken.value -o tsv)
 
-# Deploy using Azure Static Web Apps CLI
-npx @azure/static-web-apps-cli deploy \
+# Install SWA CLI globally (first time only)
+npm install -g @azure/static-web-apps-cli
+
+# Deploy using SWA CLI
+swa deploy ./dist \
   --deployment-token $STATIC_WEB_APP_TOKEN \
-  --app-location ./dist \
-  --output-location .
+  --env production
 ```
 
-**Alternative: Deploy via GitHub Actions (Recommended)**
+**Alternative: Configure and use GitHub Actions (Recommended)**
 
-Static Web Apps work best with GitHub Actions. The deployment token is automatically configured when you connect your GitHub repository. See `.github/workflows/frontend-ci.yml` for automated deployment.
+For automated deployments:
+
+1. **Set up the environment variable in Static Web App:**
+   ```bash
+   az staticwebapp appsettings set \
+     --name patriots-social-web-dev \
+     --resource-group rg-patriots-social-dev \
+     --setting-names VITE_API_BASE_URL="$BACKEND_URL"
+   ```
+
+2. **Connect GitHub Repository:**
+   - Azure Portal → Static Web Apps → patriots-social-web-dev → "Manage deployment token"
+   - Copy the deployment token
+   - In GitHub repo: Settings → Secrets → Add `AZURE_STATIC_WEB_APPS_API_TOKEN`
+   - Push to repository to trigger automatic deployment
+
+See `.github/workflows/frontend-ci.yml` for the workflow template.
 
 ### Step 7: Verify Deployment
 
@@ -831,8 +858,7 @@ az webapp delete \
 
 # Delete Static Web App
 az staticwebapp delete \
-  --name patriots-social-frontend-dev \
-  --name patriots-social-frontend-dev \
+  --name patriots-social-web-dev \
   --resource-group rg-patriots-social-dev \
   --yes
 ```

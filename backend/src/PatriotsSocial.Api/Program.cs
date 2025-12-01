@@ -216,12 +216,12 @@ builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IReplyService, ReplyService>();
 builder.Services.AddScoped<IReactionService, ReactionService>();
 builder.Services.AddSingleton<IEmailService, AzureEmailService>();
-builder.Services.AddSingleton<IImageService>(sp =>
+builder.Services.AddScoped<IImageService>(sp =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
     var connectionString = config.GetConnectionString("AzureBlobStorage") 
         ?? throw new InvalidOperationException("Azure Blob Storage connection string is not configured");
-    var containerName = config["AzureBlobStorage:ContainerName"] ?? "profile-images";
+    var containerName = config["AzureStorage:ContainerName"] ?? "profile-images";
     return new AzureBlobImageService(connectionString, containerName);
 });
 

@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.39.26.7824",
-      "templateHash": "13690146268585277928"
+      "templateHash": "649348332871817677"
     }
   },
   "parameters": {
@@ -62,25 +62,39 @@
         "description": "Key Vault name"
       }
     },
-    "containerAppsEnvironmentName": {
+    "appServicePlanName": {
       "type": "string",
-      "defaultValue": "[format('{0}-env-{1}', parameters('projectName'), parameters('environment'))]",
+      "defaultValue": "[format('{0}-plan-{1}', parameters('projectName'), parameters('environment'))]",
       "metadata": {
-        "description": "Container Apps Environment name"
+        "description": "App Service Plan name"
       }
     },
-    "backendImage": {
+    "appServiceName": {
       "type": "string",
-      "defaultValue": "mcr.microsoft.com/dotnet/samples:aspnetapp",
+      "defaultValue": "[format('{0}-api-{1}', parameters('projectName'), parameters('environment'))]",
       "metadata": {
-        "description": "Backend container image"
+        "description": "App Service name"
       }
     },
-    "frontendImage": {
+    "staticWebAppName": {
       "type": "string",
-      "defaultValue": "nginx:alpine",
+      "defaultValue": "[format('{0}-web-{1}', parameters('projectName'), parameters('environment'))]",
       "metadata": {
-        "description": "Frontend container image"
+        "description": "Static Web App name"
+      }
+    },
+    "repositoryUrl": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Repository URL for GitHub Actions integration (optional)"
+      }
+    },
+    "repositoryBranch": {
+      "type": "string",
+      "defaultValue": "main",
+      "metadata": {
+        "description": "Repository branch (optional)"
       }
     },
     "enableApplicationInsights": {
@@ -923,27 +937,24 @@
     {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
-      "name": "containerapps-deployment",
+      "name": "appservice-deployment",
       "properties": {
         "expressionEvaluationOptions": {
           "scope": "inner"
         },
         "mode": "Incremental",
         "parameters": {
-          "environmentName": {
-            "value": "[parameters('containerAppsEnvironmentName')]"
+          "appServicePlanName": {
+            "value": "[parameters('appServicePlanName')]"
+          },
+          "appServiceName": {
+            "value": "[parameters('appServiceName')]"
           },
           "location": {
             "value": "[parameters('location')]"
           },
           "environment": {
             "value": "[parameters('environment')]"
-          },
-          "backendImage": {
-            "value": "[parameters('backendImage')]"
-          },
-          "frontendImage": {
-            "value": "[parameters('frontendImage')]"
           },
           "cosmosDbConnectionString": {
             "value": "[reference(resourceId('Microsoft.Resources/deployments', 'cosmosdb-deployment'), '2025-04-01').outputs.connectionString.value]"
@@ -954,7 +965,13 @@
           "jwtSecretKey": {
             "value": "[parameters('jwtSecretKey')]"
           },
-          "applicationInsightsKey": "[if(parameters('enableApplicationInsights'), createObject('value', reference(resourceId('Microsoft.Resources/deployments', 'appinsights-deployment'), '2025-04-01').outputs.instrumentationKey.value), createObject('value', ''))]",
+          "jwtIssuer": {
+            "value": "[format('https://{0}.azurewebsites.net', parameters('appServiceName'))]"
+          },
+          "jwtAudience": {
+            "value": "[format('https://{0}.azurestaticapps.net', parameters('staticWebAppName'))]"
+          },
+          "applicationInsightsConnectionString": "[if(parameters('enableApplicationInsights'), createObject('value', reference(resourceId('Microsoft.Resources/deployments', 'appinsights-deployment'), '2025-04-01').outputs.connectionString.value), createObject('value', ''))]",
           "tags": {
             "value": "[parameters('tags')]"
           }
@@ -966,14 +983,20 @@
             "_generator": {
               "name": "bicep",
               "version": "0.39.26.7824",
-              "templateHash": "12124948933936478398"
+              "templateHash": "11935149227043472313"
             }
           },
           "parameters": {
-            "environmentName": {
+            "appServicePlanName": {
               "type": "string",
               "metadata": {
-                "description": "Container Apps Environment name"
+                "description": "App Service Plan name"
+              }
+            },
+            "appServiceName": {
+              "type": "string",
+              "metadata": {
+                "description": "App Service name"
               }
             },
             "location": {
@@ -988,16 +1011,11 @@
                 "description": "Environment type"
               }
             },
-            "backendImage": {
-              "type": "string",
+            "appServicePlanSku": {
+              "type": "object",
+              "defaultValue": "[if(equals(parameters('environment'), 'prod'), createObject('name', 'P1v3', 'tier', 'PremiumV3', 'capacity', 1), createObject('name', 'B1', 'tier', 'Basic', 'capacity', 1))]",
               "metadata": {
-                "description": "Backend container image"
-              }
-            },
-            "frontendImage": {
-              "type": "string",
-              "metadata": {
-                "description": "Frontend container image"
+                "description": "App Service Plan SKU"
               }
             },
             "cosmosDbConnectionString": {
@@ -1018,10 +1036,23 @@
                 "description": "JWT secret key"
               }
             },
-            "applicationInsightsKey": {
-              "type": "securestring",
+            "jwtIssuer": {
+              "type": "string",
               "metadata": {
-                "description": "Application Insights instrumentation key"
+                "description": "JWT issuer"
+              }
+            },
+            "jwtAudience": {
+              "type": "string",
+              "metadata": {
+                "description": "JWT audience"
+              }
+            },
+            "applicationInsightsConnectionString": {
+              "type": "securestring",
+              "defaultValue": "",
+              "metadata": {
+                "description": "Application Insights connection string"
               }
             },
             "tags": {
@@ -1029,291 +1060,117 @@
               "metadata": {
                 "description": "Tags to apply to resources"
               }
-            },
-            "backendAppName": {
-              "type": "string",
-              "defaultValue": "[format('patriots-social-backend-{0}', parameters('environment'))]",
-              "metadata": {
-                "description": "Backend container app name"
-              }
-            },
-            "frontendAppName": {
-              "type": "string",
-              "defaultValue": "[format('patriots-social-frontend-{0}', parameters('environment'))]",
-              "metadata": {
-                "description": "Frontend container app name"
-              }
-            },
-            "minReplicas": {
-              "type": "int",
-              "defaultValue": "[if(equals(parameters('environment'), 'prod'), 1, 0)]",
-              "metadata": {
-                "description": "Minimum replicas"
-              }
-            },
-            "maxReplicas": {
-              "type": "int",
-              "defaultValue": "[if(equals(parameters('environment'), 'prod'), 10, 3)]",
-              "metadata": {
-                "description": "Maximum replicas"
-              }
             }
           },
           "resources": [
             {
-              "type": "Microsoft.App/managedEnvironments",
-              "apiVersion": "2024-03-01",
-              "name": "[parameters('environmentName')]",
+              "type": "Microsoft.Web/serverfarms",
+              "apiVersion": "2023-12-01",
+              "name": "[parameters('appServicePlanName')]",
               "location": "[parameters('location')]",
               "tags": "[parameters('tags')]",
+              "kind": "linux",
+              "sku": "[parameters('appServicePlanSku')]",
               "properties": {
-                "appLogsConfiguration": {
-                  "destination": "azure-monitor"
-                },
+                "reserved": true,
                 "zoneRedundant": "[equals(parameters('environment'), 'prod')]"
               }
             },
             {
-              "type": "Microsoft.App/containerApps",
-              "apiVersion": "2024-03-01",
-              "name": "[parameters('backendAppName')]",
+              "type": "Microsoft.Web/sites",
+              "apiVersion": "2023-12-01",
+              "name": "[parameters('appServiceName')]",
               "location": "[parameters('location')]",
               "tags": "[union(parameters('tags'), createObject('tier', 'backend'))]",
+              "kind": "app,linux",
+              "identity": {
+                "type": "SystemAssigned"
+              },
               "properties": {
-                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]",
-                "configuration": {
-                  "activeRevisionsMode": "Single",
-                  "ingress": {
-                    "external": true,
-                    "targetPort": 5002,
-                    "transport": "http",
-                    "allowInsecure": false,
-                    "traffic": [
-                      {
-                        "latestRevision": true,
-                        "weight": 100
-                      }
+                "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', parameters('appServicePlanName'))]",
+                "httpsOnly": true,
+                "siteConfig": {
+                  "linuxFxVersion": "DOTNETCORE|9.0",
+                  "alwaysOn": "[equals(parameters('environment'), 'prod')]",
+                  "http20Enabled": true,
+                  "minTlsVersion": "1.2",
+                  "ftpsState": "Disabled",
+                  "healthCheckPath": "/health",
+                  "cors": {
+                    "allowedOrigins": [
+                      "*"
                     ],
-                    "corsPolicy": {
-                      "allowedOrigins": [
-                        "*"
-                      ],
-                      "allowedMethods": [
-                        "GET",
-                        "POST",
-                        "PUT",
-                        "PATCH",
-                        "DELETE",
-                        "OPTIONS"
-                      ],
-                      "allowedHeaders": [
-                        "*"
-                      ],
-                      "allowCredentials": true
-                    }
+                    "supportCredentials": false
                   },
-                  "secrets": [
+                  "appSettings": [
                     {
-                      "name": "cosmosdb-connection-string",
+                      "name": "ASPNETCORE_ENVIRONMENT",
+                      "value": "[if(equals(parameters('environment'), 'prod'), 'Production', 'Development')]"
+                    },
+                    {
+                      "name": "ConnectionStrings__CosmosDB",
                       "value": "[parameters('cosmosDbConnectionString')]"
                     },
                     {
-                      "name": "storage-connection-string",
+                      "name": "ConnectionStrings__AzureBlobStorage",
                       "value": "[parameters('storageConnectionString')]"
                     },
                     {
-                      "name": "jwt-secret-key",
+                      "name": "CosmosDb__DatabaseName",
+                      "value": "PatriotsSocial"
+                    },
+                    {
+                      "name": "Jwt__SecretKey",
                       "value": "[parameters('jwtSecretKey')]"
                     },
                     {
-                      "name": "appinsights-key",
-                      "value": "[parameters('applicationInsightsKey')]"
-                    }
-                  ],
-                  "registries": []
-                },
-                "template": {
-                  "containers": [
+                      "name": "Jwt__Issuer",
+                      "value": "[parameters('jwtIssuer')]"
+                    },
                     {
-                      "name": "backend",
-                      "image": "[parameters('backendImage')]",
-                      "resources": {
-                        "cpu": "[json('0.5')]",
-                        "memory": "1Gi"
-                      },
-                      "env": [
-                        {
-                          "name": "ASPNETCORE_ENVIRONMENT",
-                          "value": "[if(equals(parameters('environment'), 'prod'), 'Production', 'Development')]"
-                        },
-                        {
-                          "name": "ConnectionStrings__CosmosDB",
-                          "secretRef": "cosmosdb-connection-string"
-                        },
-                        {
-                          "name": "ConnectionStrings__AzureBlobStorage",
-                          "secretRef": "storage-connection-string"
-                        },
-                        {
-                          "name": "CosmosDb__DatabaseName",
-                          "value": "PatriotsSocial"
-                        },
-                        {
-                          "name": "Jwt__SecretKey",
-                          "secretRef": "jwt-secret-key"
-                        },
-                        {
-                          "name": "Jwt__Issuer",
-                          "value": "[format('https://{0}.{1}', parameters('backendAppName'), reference(resourceId('Microsoft.App/managedEnvironments', parameters('environmentName')), '2024-03-01').defaultDomain)]"
-                        },
-                        {
-                          "name": "Jwt__Audience",
-                          "value": "[format('https://{0}.{1}', parameters('frontendAppName'), reference(resourceId('Microsoft.App/managedEnvironments', parameters('environmentName')), '2024-03-01').defaultDomain)]"
-                        },
-                        {
-                          "name": "Jwt__ExpirationHours",
-                          "value": "24"
-                        },
-                        {
-                          "name": "AzureBlobStorage__ContainerName",
-                          "value": "profile-images"
-                        },
-                        {
-                          "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
-                          "secretRef": "appinsights-key"
-                        }
-                      ],
-                      "probes": [
-                        {
-                          "type": "Liveness",
-                          "httpGet": {
-                            "path": "/health",
-                            "port": 5002,
-                            "scheme": "HTTP"
-                          },
-                          "initialDelaySeconds": 10,
-                          "periodSeconds": 30
-                        },
-                        {
-                          "type": "Readiness",
-                          "httpGet": {
-                            "path": "/health",
-                            "port": 5002,
-                            "scheme": "HTTP"
-                          },
-                          "initialDelaySeconds": 5,
-                          "periodSeconds": 10
-                        }
-                      ]
+                      "name": "Jwt__Audience",
+                      "value": "[parameters('jwtAudience')]"
+                    },
+                    {
+                      "name": "Jwt__ExpirationHours",
+                      "value": "24"
+                    },
+                    {
+                      "name": "AzureStorage__ContainerName",
+                      "value": "profile-images"
+                    },
+                    {
+                      "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+                      "value": "[parameters('applicationInsightsConnectionString')]"
                     }
-                  ],
-                  "scale": {
-                    "minReplicas": "[parameters('minReplicas')]",
-                    "maxReplicas": "[parameters('maxReplicas')]",
-                    "rules": [
-                      {
-                        "name": "http-scaling",
-                        "http": {
-                          "metadata": {
-                            "concurrentRequests": "100"
-                          }
-                        }
-                      }
-                    ]
-                  }
+                  ]
                 }
               },
               "dependsOn": [
-                "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]"
-              ]
-            },
-            {
-              "type": "Microsoft.App/containerApps",
-              "apiVersion": "2024-03-01",
-              "name": "[parameters('frontendAppName')]",
-              "location": "[parameters('location')]",
-              "tags": "[union(parameters('tags'), createObject('tier', 'frontend'))]",
-              "properties": {
-                "environmentId": "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]",
-                "configuration": {
-                  "activeRevisionsMode": "Single",
-                  "ingress": {
-                    "external": true,
-                    "targetPort": 80,
-                    "transport": "http",
-                    "allowInsecure": false,
-                    "traffic": [
-                      {
-                        "latestRevision": true,
-                        "weight": 100
-                      }
-                    ]
-                  },
-                  "registries": []
-                },
-                "template": {
-                  "containers": [
-                    {
-                      "name": "frontend",
-                      "image": "[parameters('frontendImage')]",
-                      "resources": {
-                        "cpu": "[json('0.25')]",
-                        "memory": "0.5Gi"
-                      },
-                      "env": [
-                        {
-                          "name": "VITE_API_BASE_URL",
-                          "value": "[format('https://{0}', reference(resourceId('Microsoft.App/containerApps', parameters('backendAppName')), '2024-03-01').configuration.ingress.fqdn)]"
-                        }
-                      ]
-                    }
-                  ],
-                  "scale": {
-                    "minReplicas": "[parameters('minReplicas')]",
-                    "maxReplicas": "[parameters('maxReplicas')]",
-                    "rules": [
-                      {
-                        "name": "http-scaling",
-                        "http": {
-                          "metadata": {
-                            "concurrentRequests": "100"
-                          }
-                        }
-                      }
-                    ]
-                  }
-                }
-              },
-              "dependsOn": [
-                "[resourceId('Microsoft.App/containerApps', parameters('backendAppName'))]",
-                "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]"
+                "[resourceId('Microsoft.Web/serverfarms', parameters('appServicePlanName'))]"
               ]
             }
           ],
           "outputs": {
-            "environmentId": {
+            "appServiceId": {
               "type": "string",
-              "value": "[resourceId('Microsoft.App/managedEnvironments', parameters('environmentName'))]"
+              "value": "[resourceId('Microsoft.Web/sites', parameters('appServiceName'))]"
             },
-            "environmentDefaultDomain": {
+            "appServiceName": {
               "type": "string",
-              "value": "[reference(resourceId('Microsoft.App/managedEnvironments', parameters('environmentName')), '2024-03-01').defaultDomain]"
+              "value": "[parameters('appServiceName')]"
             },
-            "backendFqdn": {
+            "appServiceUrl": {
               "type": "string",
-              "value": "[format('https://{0}', reference(resourceId('Microsoft.App/containerApps', parameters('backendAppName')), '2024-03-01').configuration.ingress.fqdn)]"
+              "value": "[format('https://{0}', reference(resourceId('Microsoft.Web/sites', parameters('appServiceName')), '2023-12-01').defaultHostName)]"
             },
-            "frontendFqdn": {
+            "appServicePrincipalId": {
               "type": "string",
-              "value": "[format('https://{0}', reference(resourceId('Microsoft.App/containerApps', parameters('frontendAppName')), '2024-03-01').configuration.ingress.fqdn)]"
+              "value": "[reference(resourceId('Microsoft.Web/sites', parameters('appServiceName')), '2023-12-01', 'full').identity.principalId]"
             },
-            "backendAppName": {
+            "appServicePlanId": {
               "type": "string",
-              "value": "[parameters('backendAppName')]"
-            },
-            "frontendAppName": {
-              "type": "string",
-              "value": "[parameters('frontendAppName')]"
+              "value": "[resourceId('Microsoft.Web/serverfarms', parameters('appServicePlanName'))]"
             }
           }
         }
@@ -1322,6 +1179,163 @@
         "[resourceId('Microsoft.Resources/deployments', 'appinsights-deployment')]",
         "[resourceId('Microsoft.Resources/deployments', 'cosmosdb-deployment')]",
         "[resourceId('Microsoft.Resources/deployments', 'storage-deployment')]"
+      ]
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2025-04-01",
+      "name": "staticwebapp-deployment",
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "parameters": {
+          "staticWebAppName": {
+            "value": "[parameters('staticWebAppName')]"
+          },
+          "location": {
+            "value": "[parameters('location')]"
+          },
+          "environment": {
+            "value": "[parameters('environment')]"
+          },
+          "backendApiUrl": {
+            "value": "[reference(resourceId('Microsoft.Resources/deployments', 'appservice-deployment'), '2025-04-01').outputs.appServiceUrl.value]"
+          },
+          "repositoryUrl": {
+            "value": "[parameters('repositoryUrl')]"
+          },
+          "repositoryBranch": {
+            "value": "[parameters('repositoryBranch')]"
+          },
+          "tags": {
+            "value": "[parameters('tags')]"
+          }
+        },
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "metadata": {
+            "_generator": {
+              "name": "bicep",
+              "version": "0.39.26.7824",
+              "templateHash": "8745208434396429683"
+            }
+          },
+          "parameters": {
+            "staticWebAppName": {
+              "type": "string",
+              "metadata": {
+                "description": "Static Web App name"
+              }
+            },
+            "location": {
+              "type": "string",
+              "metadata": {
+                "description": "Location for resources"
+              }
+            },
+            "environment": {
+              "type": "string",
+              "metadata": {
+                "description": "Environment type"
+              }
+            },
+            "staticWebAppSku": {
+              "type": "object",
+              "defaultValue": "[if(equals(parameters('environment'), 'prod'), createObject('name', 'Standard', 'tier', 'Standard'), createObject('name', 'Free', 'tier', 'Free'))]",
+              "metadata": {
+                "description": "Static Web App SKU"
+              }
+            },
+            "backendApiUrl": {
+              "type": "string",
+              "metadata": {
+                "description": "Backend API URL"
+              }
+            },
+            "tags": {
+              "type": "object",
+              "metadata": {
+                "description": "Tags to apply to resources"
+              }
+            },
+            "repositoryUrl": {
+              "type": "string",
+              "defaultValue": "",
+              "metadata": {
+                "description": "Repository URL for GitHub Actions integration (optional)"
+              }
+            },
+            "repositoryBranch": {
+              "type": "string",
+              "defaultValue": "main",
+              "metadata": {
+                "description": "Repository branch (optional)"
+              }
+            }
+          },
+          "variables": {
+            "staticWebAppLocation": "[if(contains(createArray('westus2', 'centralus', 'eastus2', 'westeurope', 'eastasia'), parameters('location')), parameters('location'), 'westeurope')]"
+          },
+          "resources": [
+            {
+              "type": "Microsoft.Web/staticSites",
+              "apiVersion": "2023-12-01",
+              "name": "[parameters('staticWebAppName')]",
+              "location": "[variables('staticWebAppLocation')]",
+              "tags": "[union(parameters('tags'), createObject('tier', 'frontend'))]",
+              "sku": "[parameters('staticWebAppSku')]",
+              "properties": {
+                "repositoryUrl": "[if(not(equals(parameters('repositoryUrl'), '')), parameters('repositoryUrl'), null())]",
+                "branch": "[if(not(equals(parameters('repositoryUrl'), '')), parameters('repositoryBranch'), null())]",
+                "buildProperties": {
+                  "appLocation": "/frontend",
+                  "apiLocation": "",
+                  "outputLocation": "dist",
+                  "appBuildCommand": "npm run build",
+                  "apiBuildCommand": ""
+                },
+                "stagingEnvironmentPolicy": "Enabled",
+                "allowConfigFileUpdates": true,
+                "enterpriseGradeCdnStatus": "[if(equals(parameters('environment'), 'prod'), 'Enabled', 'Disabled')]"
+              }
+            },
+            {
+              "type": "Microsoft.Web/staticSites/config",
+              "apiVersion": "2023-12-01",
+              "name": "[format('{0}/{1}', parameters('staticWebAppName'), 'appsettings')]",
+              "properties": {
+                "VITE_API_BASE_URL": "[parameters('backendApiUrl')]"
+              },
+              "dependsOn": [
+                "[resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName'))]"
+              ]
+            }
+          ],
+          "outputs": {
+            "staticWebAppId": {
+              "type": "string",
+              "value": "[resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName'))]"
+            },
+            "staticWebAppName": {
+              "type": "string",
+              "value": "[parameters('staticWebAppName')]"
+            },
+            "staticWebAppUrl": {
+              "type": "string",
+              "value": "[format('https://{0}', reference(resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName')), '2023-12-01').defaultHostname)]"
+            },
+            "staticWebAppDeploymentToken": {
+              "type": "string",
+              "value": "[listSecrets(resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName')), '2023-12-01').properties.apiKey]"
+            }
+          }
+        }
+      },
+      "dependsOn": [
+        "[resourceId('Microsoft.Resources/deployments', 'appservice-deployment')]"
       ]
     }
   ],
@@ -1350,17 +1364,29 @@
       "type": "string",
       "value": "[reference(resourceId('Microsoft.Resources/deployments', 'keyvault-deployment'), '2025-04-01').outputs.keyVaultUri.value]"
     },
+    "appServiceName": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'appservice-deployment'), '2025-04-01').outputs.appServiceName.value]"
+    },
     "backendUrl": {
       "type": "string",
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'containerapps-deployment'), '2025-04-01').outputs.backendFqdn.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'appservice-deployment'), '2025-04-01').outputs.appServiceUrl.value]"
+    },
+    "staticWebAppName": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'staticwebapp-deployment'), '2025-04-01').outputs.staticWebAppName.value]"
     },
     "frontendUrl": {
       "type": "string",
-      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'containerapps-deployment'), '2025-04-01').outputs.frontendFqdn.value]"
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'staticwebapp-deployment'), '2025-04-01').outputs.staticWebAppUrl.value]"
     },
     "applicationInsightsInstrumentationKey": {
       "type": "string",
       "value": "[if(parameters('enableApplicationInsights'), reference(resourceId('Microsoft.Resources/deployments', 'appinsights-deployment'), '2025-04-01').outputs.instrumentationKey.value, '')]"
+    },
+    "staticWebAppDeploymentToken": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Resources/deployments', 'staticwebapp-deployment'), '2025-04-01').outputs.staticWebAppDeploymentToken.value]"
     }
   }
 }

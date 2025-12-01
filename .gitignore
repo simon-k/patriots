@@ -83,6 +83,7 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+[Pp]ublish/
 
 # Visual Studio cache/options
 .vs/
@@ -205,3 +206,4 @@ secrets/
 # Misc
 # ===========================
 .vite-inspect/
+

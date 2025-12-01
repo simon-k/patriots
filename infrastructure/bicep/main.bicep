@@ -30,14 +30,20 @@ param storageAccountName string = replace('${projectName}storage${environment}',
 @description('Key Vault name')
 param keyVaultName string = '${projectName}-kv-${environment}'
 
-@description('Container Apps Environment name')
-param containerAppsEnvironmentName string = '${projectName}-env-${environment}'
+@description('App Service Plan name')
+param appServicePlanName string = '${projectName}-plan-${environment}'
 
-@description('Backend container image')
-param backendImage string = 'mcr.microsoft.com/dotnet/samples:aspnetapp'
+@description('App Service name')
+param appServiceName string = '${projectName}-api-${environment}'
 
-@description('Frontend container image')
-param frontendImage string = 'nginx:alpine'
+@description('Static Web App name')
+param staticWebAppName string = '${projectName}-web-${environment}'
+
+@description('Repository URL for GitHub Actions integration (optional)')
+param repositoryUrl string = ''
+
+@description('Repository branch (optional)')
+param repositoryBranch string = 'main'
 
 @description('Enable Application Insights')
 param enableApplicationInsights bool = true
@@ -93,19 +99,34 @@ module appInsights 'appinsights.bicep' = if (enableApplicationInsights) {
   }
 }
 
-// Deploy Container Apps Environment and Apps
-module containerApps 'containerapps.bicep' = {
-  name: 'containerapps-deployment'
+// Deploy App Service for Backend
+module appService 'appservice.bicep' = {
+  name: 'appservice-deployment'
   params: {
-    environmentName: containerAppsEnvironmentName
+    appServicePlanName: appServicePlanName
+    appServiceName: appServiceName
     location: location
     environment: environment
-    backendImage: backendImage
-    frontendImage: frontendImage
     cosmosDbConnectionString: cosmosDb.outputs.connectionString
     storageConnectionString: storage.outputs.connectionString
     jwtSecretKey: jwtSecretKey
-    applicationInsightsKey: enableApplicationInsights ? appInsights.outputs.instrumentationKey : ''
+    jwtIssuer: 'https://${appServiceName}.azurewebsites.net'
+    jwtAudience: 'https://${staticWebAppName}.azurestaticapps.net'
+    applicationInsightsConnectionString: enableApplicationInsights ? appInsights.outputs.connectionString : ''
+    tags: tags
+  }
+}
+
+// Deploy Static Web App for Frontend
+module staticWebApp 'staticwebapp.bicep' = {
+  name: 'staticwebapp-deployment'
+  params: {
+    staticWebAppName: staticWebAppName
+    location: location
+    environment: environment
+    backendApiUrl: appService.outputs.appServiceUrl
+    repositoryUrl: repositoryUrl
+    repositoryBranch: repositoryBranch
     tags: tags
   }
 }
@@ -148,6 +169,9 @@ output storageAccountName string = storage.outputs.storageAccountName
 output storageConnectionString string = storage.outputs.connectionString
 output keyVaultName string = keyVault.outputs.keyVaultName
 output keyVaultUri string = keyVault.outputs.keyVaultUri
-output backendUrl string = containerApps.outputs.backendFqdn
-output frontendUrl string = containerApps.outputs.frontendFqdn
+output appServiceName string = appService.outputs.appServiceName
+output backendUrl string = appService.outputs.appServiceUrl
+output staticWebAppName string = staticWebApp.outputs.staticWebAppName
+output frontendUrl string = staticWebApp.outputs.staticWebAppUrl
 output applicationInsightsInstrumentationKey string = enableApplicationInsights ? appInsights.outputs.instrumentationKey : ''
+output staticWebAppDeploymentToken string = staticWebApp.outputs.staticWebAppDeploymentToken
