@@ -309,6 +309,188 @@ cd backend
 dotnet publish -c Release -o ./publish
 ```
 
+### Testing Docker Containers Locally
+
+Before deploying to Azure, you can test your Docker containers locally to ensure they work correctly.
+
+#### Build and Run Backend Container Locally
+
+**Navigate to backend directory:**
+```bash
+cd backend
+```
+
+**Build the Docker image:**
+```bash
+docker build -t patriots-social-backend:local -f Dockerfile .
+```
+
+**Run the container:**
+```bash
+docker run -d \
+  --name patriots-backend-test \
+  -p 8080:8080 \
+  -e ASPNETCORE_ENVIRONMENT=Development \
+  -e ConnectionStrings__CosmosDB="<your-cosmosdb-connection-string>" \
+  -e Jwt__SecretKey="<your-jwt-secret-min-32-chars>" \
+  -e Jwt__Issuer="http://localhost:8080" \
+  -e Jwt__Audience="http://localhost:5173" \
+  -e Frontend__Url="http://localhost:5173" \
+  patriots-social-backend:local
+```
+
+**Test the container:**
+```bash
+# Check if container is running
+docker ps
+
+# View logs
+docker logs patriots-backend-test
+
+# Test health endpoint
+curl http://localhost:8080/health
+
+# Follow logs in real-time
+docker logs -f patriots-backend-test
+```
+
+**Stop and remove container:**
+```bash
+docker stop patriots-backend-test
+docker rm patriots-backend-test
+```
+
+#### Build and Run Frontend Container Locally
+
+**Navigate to frontend directory:**
+```bash
+cd frontend
+```
+
+**Build the Docker image:**
+```bash
+docker build \
+  --build-arg VITE_API_BASE_URL=http://localhost:8080 \
+  -t patriots-social-frontend:local \
+  -f Dockerfile .
+```
+
+**Run the container:**
+```bash
+docker run -d \
+  --name patriots-frontend-test \
+  -p 8081:80 \
+  patriots-social-frontend:local
+```
+
+**Test the container:**
+```bash
+# Check if container is running
+docker ps
+
+# View logs
+docker logs patriots-frontend-test
+
+# Open in browser
+open http://localhost:8081
+```
+
+**Stop and remove container:**
+```bash
+docker stop patriots-frontend-test
+docker rm patriots-frontend-test
+```
+
+#### Run Both Containers Together with Docker Compose
+
+Create a `docker-compose.yml` in the repository root:
+
+```yaml
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__CosmosDB=${COSMOSDB_CONNECTION_STRING}
+      - Jwt__SecretKey=${JWT_SECRET_KEY}
+      - Jwt__Issuer=http://localhost:8080
+      - Jwt__Audience=http://localhost:5173
+      - Frontend__Url=http://localhost:8081
+    networks:
+      - patriots-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_BASE_URL=http://localhost:8080
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - patriots-network
+
+networks:
+  patriots-network:
+    driver: bridge
+```
+
+**Create a `.env` file in the repository root:**
+```bash
+COSMOSDB_CONNECTION_STRING=AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==
+JWT_SECRET_KEY=your-local-dev-secret-key-min-32-chars-CHANGEME
+```
+
+**Run both containers:**
+```bash
+# Start all services
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop all services
+docker-compose down
+```
+
+**Access the application:**
+- Frontend: http://localhost:8081
+- Backend API: http://localhost:8080
+- Backend Health: http://localhost:8080/health
+- Backend Swagger: http://localhost:8080/swagger
+
+**Troubleshooting Docker Containers:**
+
+**Issue: Container exits immediately**
+```bash
+# Check exit reason
+docker logs patriots-backend-test
+
+# Run interactively to see errors
+docker run -it --rm patriots-social-backend:local
+```
+
+**Issue: Can't connect to CosmosDB from container**
+```bash
+# On macOS/Linux, use host.docker.internal instead of localhost
+-e ConnectionStrings__CosmosDB="AccountEndpoint=https://host.docker.internal:8081/;AccountKey=..."
+```
+
+**Issue: Frontend can't reach backend**
+```bash
+# Make sure CORS is configured correctly in backend
+# Check frontend is using correct API URL
+docker exec patriots-frontend-test cat /usr/share/nginx/html/index.html
+```
+
 ## Deploying to Azure
 
 This section covers deploying the Patriots Social Platform to Azure using the provided Bicep infrastructure templates.
