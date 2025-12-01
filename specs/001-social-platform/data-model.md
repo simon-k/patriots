@@ -68,7 +68,7 @@ interface Post {
   id: string;                    // GUID, partition key
   authorId: string;              // User ID (foreign key)
   authorUsername: string;        // Denormalized for display
-  content: string;               // HTML from TipTap, max 5,000 chars
+  content: string;               // HTML from Quill, max 5,000 chars
   createdAt: string;             // ISO 8601 timestamp
   updatedAt: string;             // ISO 8601 timestamp
   isEdited: boolean;             // True if edited after creation
@@ -123,7 +123,7 @@ interface Reply {
   postId: string;                // Post ID, partition key
   authorId: string;              // User ID (foreign key)
   authorUsername: string;        // Denormalized for display
-  content: string;               // HTML from TipTap, max 2,000 chars
+  content: string;               // HTML from Quill, max 2,000 chars
   createdAt: string;             // ISO 8601 timestamp
   updatedAt: string;             // ISO 8601 timestamp
   isEdited: boolean;             // True if edited after creation
