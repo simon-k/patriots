@@ -25,7 +25,7 @@ Build a social media platform for New England Patriots fans from Denmark featuri
 - Backend: xUnit + Shouldly for unit tests, integration tests with Testcontainers
 - E2E: Playwright (optional for critical paths)
 
-**Target Platform**: Microsoft Azure (Azure Container Apps or Azure App Service)
+**Target Platform**: Microsoft Azure (Azure App Service for backend, Azure Static Web Apps for frontend)
 
 **Project Type**: Web application (frontend + backend)
 
@@ -78,7 +78,8 @@ Build a social media platform for New England Patriots fans from Denmark featuri
 ✅ **PASS** - Azure-native architecture
 - CosmosDB for data storage with partition key strategy
 - Azure Blob Storage for profile pictures
-- Azure Container Apps or App Service for hosting
+- Azure App Service (Linux, .NET 9) for backend API hosting
+- Azure Static Web Apps for frontend hosting
 - Application Insights for monitoring
 - Azure Key Vault for secrets
 - Infrastructure as Code (Bicep) for deployment
@@ -258,12 +259,13 @@ infrastructure/
 │   ├── main.bicep                        # Main deployment
 │   ├── cosmosdb.bicep                    # CosmosDB resources
 │   ├── storage.bicep                     # Blob storage
-│   ├── containerapp.bicep                # Container Apps
+│   ├── appservice.bicep                  # App Service Plan + Web App
+│   ├── staticwebapp.bicep                # Static Web App
 │   └── keyvault.bicep                    # Key Vault
 └── .github/
     └── workflows/
-        ├── backend-ci.yml                # Backend CI/CD
-        └── frontend-ci.yml               # Frontend CI/CD
+        ├── backend-ci.yml                # Backend CI/CD (build, test, deploy to App Service)
+        └── frontend-ci.yml               # Frontend CI/CD (build, test, deploy to Static Web App)
 ```
 
 **Structure Decision**: Selected **Web application** structure (Option 2) because the feature requires both a Vue 3 frontend for the user interface and a .NET Core 9 backend API for business logic and data access. This separation aligns with the constitution's technology stack requirements and enables independent scaling, testing, and deployment of frontend and backend components.
@@ -322,9 +324,9 @@ No violations detected. All constitutional principles are satisfied by the propo
 ### Principle IV: Azure Cloud Compatibility
 ✅ **PASS** - Azure-native design validated
 - **Database**: CosmosDB with partition key strategy per container (research.md section 2)
-- **Image Storage**: Azure Blob Storage with CDN for profile pictures (research.md section 3)
+- **Image Storage**: Azure Blob Storage for profile pictures (research.md section 3)
 - **Secrets**: Azure Key Vault for JWT private keys (research.md section 5)
-- **Hosting**: Azure Container Apps/App Service (quickstart.md, plan.md)
+- **Hosting**: Azure App Service (backend) + Azure Static Web Apps (frontend) (quickstart.md, plan.md)
 - **Monitoring**: Application Insights (plan.md)
 - **IaC**: Bicep templates defined (infrastructure/ directory in project structure)
 
