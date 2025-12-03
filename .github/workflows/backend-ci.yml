@@ -18,6 +18,11 @@ env:
   DOTNET_VERSION: '9.0.x'
   AZURE_WEBAPP_PACKAGE_PATH: './publish'
 
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
 jobs:
   build-and-test:
     name: Build and Test Backend
