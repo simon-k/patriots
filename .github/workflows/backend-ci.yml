@@ -32,9 +32,6 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Debug - List backend directory
-        run: ls -la backend/
-
       - name: Restore dependencies
         working-directory: ./backend
         run: dotnet restore PatriotsSocial.sln
