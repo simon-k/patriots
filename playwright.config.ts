@@ -26,12 +26,14 @@ export default defineConfig({
     },
   ],
 
-  // Start dev servers before running tests (only when not in CI)
-  webServer: process.env.CI ? undefined : [
+  // Start dev servers before running tests
+  // In CI, servers are started manually in the workflow
+  // Locally, Playwright starts them automatically
+  webServer: process.env.CI ? [] : [
     {
       command: 'cd backend/src/PatriotsSocial.Api && dotnet run',
       url: 'http://localhost:5002/api/health',
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       timeout: 120000,
       env: {
         ASPNETCORE_ENVIRONMENT: 'Development',
@@ -44,7 +46,7 @@ export default defineConfig({
     {
       command: 'cd frontend && npm run dev',
       url: 'http://localhost:5173',
-      reuseExistingServer: true,
+      reuseExistingServer: false,
       timeout: 120000,
     },
   ],
