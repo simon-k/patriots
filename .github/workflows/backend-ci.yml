@@ -22,9 +22,6 @@ jobs:
   build-and-test:
     name: Build and Test Backend
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./backend
     
     steps:
       - name: Checkout code
@@ -36,13 +33,16 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: Restore dependencies
+        working-directory: ./backend
         run: dotnet restore PatriotsSocial.sln
 
       - name: Build solution
+        working-directory: ./backend
         run: dotnet build PatriotsSocial.sln --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
+        working-directory: ./backend
+        run: dotnet test PatriotsSocial.sln --configuration Release --no-build --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory ./TestResults
 
       - name: Publish test results
         uses: dorny/test-reporter@v1
@@ -54,10 +54,11 @@ jobs:
           fail-on-error: false
 
       - name: Publish application
+        working-directory: ./backend
         run: dotnet publish src/PatriotsSocial.Api/PatriotsSocial.Api.csproj --configuration Release --output ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
 
       - name: Create deployment package
-        working-directory: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
+        working-directory: ./backend/${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
         run: zip -r ../backend-deploy.zip .
 
       - name: Upload deployment artifact
