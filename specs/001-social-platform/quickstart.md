@@ -155,8 +155,10 @@ npm install
 
 Create `.env.local` (not committed to Git):
 ```env
-VITE_API_BASE_URL=https://localhost:7203
+VITE_API_BASE_URL=http://localhost:5002/api
 ```
+
+**Note**: Using HTTP (port 5002) for local development. For HTTPS use `https://localhost:7203/api`
 
 #### Run Frontend Development Server
 
