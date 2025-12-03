@@ -88,15 +88,44 @@ jobs:
         PLAYWRIGHT_COSMOS_CONNECTION_STRING=AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==
         EOF
 
+    # Start backend server
+    - name: Start backend server
+      working-directory: ./backend/src/PatriotsSocial.Api
+      run: |
+        export ConnectionStrings__CosmosDB="AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw=="
+        export Jwt__SecretKey="test-secret-key-for-e2e-tests-must-be-at-least-32-characters-long"
+        export Jwt__Issuer="PatriotsSocial"
+        export Jwt__Audience="PatriotsSocial"
+        dotnet run &
+        echo $! > /tmp/backend.pid
+        
+    # Wait for backend to be ready
+    - name: Wait for backend
+      run: |
+        echo "Waiting for backend to start..."
+        timeout 60 bash -c 'until curl -s http://localhost:5002/api/health > /dev/null 2>&1; do echo "Waiting..."; sleep 2; done'
+        echo "Backend is ready"
+
+    # Start frontend server
+    - name: Start frontend server
+      working-directory: ./frontend
+      run: |
+        npm run dev &
+        echo $! > /tmp/frontend.pid
+
+    # Wait for frontend to be ready
+    - name: Wait for frontend
+      run: |
+        echo "Waiting for frontend to start..."
+        timeout 60 bash -c 'until curl -s http://localhost:5173 > /dev/null 2>&1; do echo "Waiting..."; sleep 2; done'
+        echo "Frontend is ready"
+
     # Run E2E tests
     - name: Run Playwright tests
       run: npm run test:e2e
       env:
         CI: true
         ASPNETCORE_ENVIRONMENT: Development
-        Jwt__SecretKey: "test-secret-key-for-e2e-tests-must-be-at-least-32-characters-long"
-        Jwt__Issuer: "PatriotsSocial"
-        Jwt__Audience: "PatriotsSocial"
         NODE_TLS_REJECT_UNAUTHORIZED: "0"
 
     # Upload test results
@@ -117,6 +146,12 @@ jobs:
         retention-days: 30
 
     # Cleanup
+    - name: Stop servers
+      if: always()
+      run: |
+        if [ -f /tmp/backend.pid ]; then kill $(cat /tmp/backend.pid) || true; fi
+        if [ -f /tmp/frontend.pid ]; then kill $(cat /tmp/frontend.pid) || true; fi
+        
     - name: Stop CosmosDB Emulator
       if: always()
       run: docker stop cosmosdb-emulator || true

@@ -26,12 +26,12 @@ export default defineConfig({
     },
   ],
 
-  // Start dev servers before running tests
-  webServer: [
+  // Start dev servers before running tests (only when not in CI)
+  webServer: process.env.CI ? undefined : [
     {
       command: 'cd backend/src/PatriotsSocial.Api && dotnet run',
       url: 'http://localhost:5002/api/health',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: true,
       timeout: 120000,
       env: {
         ASPNETCORE_ENVIRONMENT: 'Development',
@@ -44,7 +44,7 @@ export default defineConfig({
     {
       command: 'cd frontend && npm run dev',
       url: 'http://localhost:5173',
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: true,
       timeout: 120000,
     },
   ],
