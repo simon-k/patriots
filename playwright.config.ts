@@ -36,6 +36,9 @@ export default defineConfig({
       env: {
         ASPNETCORE_ENVIRONMENT: 'Development',
         CosmosDb__ConnectionString: process.env.PLAYWRIGHT_COSMOS_CONNECTION_STRING || '',
+        Jwt__SecretKey: process.env.Jwt__SecretKey || '',
+        Jwt__Issuer: process.env.Jwt__Issuer || '',
+        Jwt__Audience: process.env.Jwt__Audience || '',
       },
     },
     {
