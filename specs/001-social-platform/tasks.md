@@ -287,7 +287,7 @@
 - [X] T163 [P] Add rate limiting middleware in backend/src/PatriotsSocial.Api/Middleware/RateLimitingMiddleware.cs to prevent spam
 - [X] T165 [P] Add pagination support to GET /api/posts with limit (default 20, max 100) and continuationToken
 - [X] T166 [P] Create Azure Bicep templates in infrastructure/bicep/main.bicep for CosmosDB, Blob Storage, App Service, Static Web App, Key Vault
-- [ ] T167 [P] Create GitHub Actions workflow in .github/workflows/backend-ci.yml for backend CI/CD (build, test, deploy to App Service)
+- [X] T167 [P] Create GitHub Actions workflow in .github/workflows/backend-ci.yml for backend CI/CD (build, test, deploy to App Service)
 - [X] T168 [P] Create GitHub Actions workflow in .github/workflows/frontend-ci.yml for frontend CI/CD (build, test, deploy to Static Web App)
 - [X] T169 [P] Add Dockerfile for backend in backend/Dockerfile for local development and testing
 - [X] T170 [P] Add Dockerfile for frontend in frontend/Dockerfile with nginx for local development and testing
