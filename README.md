@@ -158,9 +158,32 @@ curl http://localhost:80/health        # Frontend health
 
 ## Testing
 
-- **Backend**: 90%+ coverage for services, 100% for validators, 80%+ for endpoints
-- **Frontend**: 80%+ coverage for components and composables
-- **TDD Encouraged**: Write tests before implementation
+### Backend Tests
+- **Unit Tests**: xUnit + Shouldly
+- **Coverage**: 90%+ for services, 100% for validators, 80%+ for endpoints
+- **Run**: `cd backend && dotnet test`
+
+### Frontend Tests
+- **Unit/Component Tests**: Vitest + Vue Test Utils
+- **Coverage**: 80%+ for components and composables
+- **Run**: `cd frontend && npm run test`
+- **UI Mode**: `cd frontend && npm run test:ui`
+
+### End-to-End Tests
+- **Framework**: Playwright
+- **Coverage**: Critical user journeys (register → login → post → reply → react → logout)
+- **Run**: `npm run test:e2e` (from repository root)
+- **UI Mode**: `npm run test:e2e:ui`
+- **Documentation**: See [E2E Tests README](./tests/e2e/README.md)
+
+**E2E Test Suites**:
+1. Authentication - Registration and login flows
+2. Posts - Post creation and viewing with WYSIWYG editor
+3. Replies - Threaded conversations
+4. Reactions - Emoji reactions (like, love, celebrate, insightful)
+5. Complete Journey - Full user journey integration test
+
+**TDD Encouraged**: Write tests before implementation for all features.
 
 ## Feature Status
 
@@ -171,9 +194,9 @@ curl http://localhost:80/health        # Frontend health
 - [x] Phase 5: US3 - Threaded Replies (Complete)
 - [x] Phase 6: US4 - Emoji Reactions (Complete)
 - [x] Phase 7: US5 - Patriots Branding (Complete)
-- [x] Phase 8: Polish - Production readiness (In Progress)
+- [x] Phase 8: Polish - Production readiness (Complete)
 
-**Current Progress**: 158 of 178 tasks complete (88.8%)
+**Current Progress**: 178 of 178 tasks complete (100%) ✅🎉
 
 ## User Stories
 

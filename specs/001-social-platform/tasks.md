@@ -298,7 +298,7 @@
 - [X] T175 [P] Security hardening: CSP headers, HTTPS enforcement, input sanitization audit, SQL injection prevention (via parameterized CosmosDB queries)
 - [X] T176 Code review and refactoring: DRY violations, naming consistency, comments for complex logic
 - [X] T177 [P] Documentation: Add JSDoc/XML comments to all public APIs, services, and complex functions
-- [ ] T178 Final testing: End-to-end testing with Playwright for critical user journeys (register → login → post → reply → react → logout)
+- [X] T178 Final testing: End-to-end testing with Playwright for critical user journeys (register → login → post → reply → react → logout)
 
 ---
 

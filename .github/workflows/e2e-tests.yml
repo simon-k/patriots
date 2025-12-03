@@ -1,0 +1,103 @@
+name: E2E Tests
+
+on:
+  push:
+    branches: [ main, develop, 001-social-platform ]
+  pull_request:
+    branches: [ main, develop ]
+  workflow_dispatch:
+
+jobs:
+  e2e-tests:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # Setup .NET
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+
+    # Setup Node.js
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+
+    # Install dependencies
+    - name: Install frontend dependencies
+      working-directory: ./frontend
+      run: npm ci
+
+    - name: Install root dependencies (Playwright)
+      run: npm ci
+
+    # Build backend
+    - name: Build backend
+      working-directory: ./backend
+      run: dotnet build --configuration Release
+
+    # Build frontend
+    - name: Build frontend
+      working-directory: ./frontend
+      run: npm run build
+
+    # Setup CosmosDB Emulator (Linux)
+    - name: Setup CosmosDB Emulator
+      run: |
+        docker run -d \
+          --name cosmosdb-emulator \
+          -p 8081:8081 \
+          -p 10251:10251 \
+          -p 10252:10252 \
+          -p 10253:10253 \
+          -p 10254:10254 \
+          -e AZURE_COSMOS_EMULATOR_PARTITION_COUNT=10 \
+          -e AZURE_COSMOS_EMULATOR_ENABLE_DATA_PERSISTENCE=false \
+          mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest
+
+    # Wait for CosmosDB to be ready
+    - name: Wait for CosmosDB
+      run: |
+        echo "Waiting for CosmosDB emulator to start..."
+        timeout 120 bash -c 'until curl -k -s https://localhost:8081/_explorer/emulator.pem > /dev/null; do sleep 2; done'
+        echo "CosmosDB emulator is ready"
+
+    # Install Playwright browsers
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps chromium
+
+    # Run E2E tests
+    - name: Run Playwright tests
+      run: npm run test:e2e
+      env:
+        CI: true
+        ASPNETCORE_ENVIRONMENT: Development
+
+    # Upload test results
+    - name: Upload Playwright Report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: playwright-report
+        path: playwright-report/
+        retention-days: 30
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: test-results/
+        retention-days: 30
+
+    # Cleanup
+    - name: Stop CosmosDB Emulator
+      if: always()
+      run: docker stop cosmosdb-emulator || true
