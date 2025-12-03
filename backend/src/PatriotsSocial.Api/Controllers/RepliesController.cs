@@ -7,6 +7,10 @@ using System.Security.Claims;
 
 namespace PatriotsSocial.Api.Controllers;
 
+/// <summary>
+/// Controller for managing threaded replies on posts
+/// GET endpoints allow anonymous access, write operations require authentication
+/// </summary>
 [ApiController]
 [Route("api/posts/{postId}/replies")]
 public class RepliesController : ControllerBase
@@ -14,6 +18,9 @@ public class RepliesController : ControllerBase
     private readonly IReplyService _replyService;
     private readonly IUserService _userService;
 
+    /// <summary>
+    /// Initialize replies controller with required services
+    /// </summary>
     public RepliesController(IReplyService replyService, IUserService userService)
     {
         _replyService = replyService;
@@ -21,8 +28,11 @@ public class RepliesController : ControllerBase
     }
 
     /// <summary>
-    /// Get all replies for a specific post (public access)
+    /// Get all replies for a specific post, sorted chronologically (oldest first)
     /// </summary>
+    /// <param name="postId">ID of the post to get replies for</param>
+    /// <returns>List of replies with author information</returns>
+    /// <response code="200">Replies retrieved successfully</response>
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> GetRepliesByPostId(string postId)

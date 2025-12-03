@@ -2,10 +2,39 @@ import { ref } from 'vue'
 import type { ReactionType, TargetType, ReactionCounts } from '@/types/reaction'
 import { reactionService } from '@/services/reactionService'
 
+/**
+ * Composable for managing emoji reactions with optimistic UI updates
+ * Implements toggle logic: clicking same reaction removes it, clicking different reaction changes it
+ * 
+ * @returns Object containing:
+ *   - isLoading: Reactive loading state
+ *   - error: Reactive error message
+ *   - toggleReaction: Function to add/remove/change reactions with optimistic updates
+ * 
+ * @example
+ * const { toggleReaction } = useReactions()
+ * const result = await toggleReaction(postId, 'post', 'like', currentCounts, userReaction)
+ * // Result includes updated counts and user's new reaction state
+ */
 export function useReactions() {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
 
+  /**
+   * Toggle a reaction on a post or reply with optimistic UI update
+   * If user already has this reaction: removes it
+   * If user has different reaction: changes to new reaction
+   * If user has no reaction: adds new reaction
+   * 
+   * @param targetId - ID of the post or reply being reacted to
+   * @param targetType - Type of target ('post' or 'reply')
+   * @param reactionType - Type of emoji reaction (like, love, celebrate, insightful)
+   * @param currentCounts - Current reaction counts on the target
+   * @param userReaction - User's current reaction (null if none)
+   * @param postId - Required if targetType is 'reply' (for partition key)
+   * @returns Object with updated counts and user's new reaction state
+   *          On error, returns original counts (optimistic update reverted)
+   */
   async function toggleReaction(
     targetId: string,
     targetType: TargetType,

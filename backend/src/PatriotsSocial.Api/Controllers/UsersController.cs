@@ -7,6 +7,10 @@ using PatriotsSocial.Core.Services;
 
 namespace PatriotsSocial.Api.Controllers;
 
+/// <summary>
+/// Controller for user profile management operations
+/// All endpoints require authentication
+/// </summary>
 [ApiController]
 [Route("api/users")]
 [Authorize]
@@ -15,18 +19,33 @@ public class UsersController : ControllerBase
     private readonly IUserService _userService;
     private readonly IImageService _imageService;
 
+    /// <summary>
+    /// Initialize users controller with required services
+    /// </summary>
     public UsersController(IUserService userService, IImageService imageService)
     {
         _userService = userService;
         _imageService = imageService;
     }
 
+    /// <summary>
+    /// Extract current user ID from JWT token claims
+    /// </summary>
+    /// <returns>User ID from token</returns>
+    /// <exception cref="UnauthorizedAccessException">If user ID not found in token</exception>
     private string GetCurrentUserId()
     {
         return User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new UnauthorizedAccessException("User ID not found in token");
     }
 
+    /// <summary>
+    /// Get current authenticated user's profile
+    /// </summary>
+    /// <returns>User profile data</returns>
+    /// <response code="200">User profile retrieved successfully</response>
+    /// <response code="401">Not authenticated</response>
+    /// <response code="404">User not found</response>
     [HttpGet("me")]
     public async Task<IActionResult> GetCurrentUser()
     {
@@ -51,6 +70,15 @@ public class UsersController : ControllerBase
         return Ok(userProfile);
     }
 
+    /// <summary>
+    /// Update current user's profile (username and/or bio)
+    /// </summary>
+    /// <param name="request">Updated username and/or bio (bio max 500 chars)</param>
+    /// <returns>Updated user profile</returns>
+    /// <response code="200">Profile updated successfully</response>
+    /// <response code="400">Validation failed or username already taken</response>
+    /// <response code="401">Not authenticated</response>
+    /// <response code="404">User not found</response>
     [HttpPatch("me")]
     public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileRequest request)
     {

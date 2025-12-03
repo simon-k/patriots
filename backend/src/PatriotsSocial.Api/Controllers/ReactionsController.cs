@@ -8,20 +8,35 @@ using System.Security.Claims;
 
 namespace PatriotsSocial.Api.Controllers;
 
+/// <summary>
+/// Controller for managing emoji reactions on posts and replies
+/// All endpoints require authentication and are rate-limited
+/// Implements toggle logic: adding same reaction removes it
+/// </summary>
 [ApiController]
 [Route("api")]
 public class ReactionsController : ControllerBase
 {
     private readonly IReactionService _reactionService;
 
+    /// <summary>
+    /// Initialize reactions controller with reaction service
+    /// </summary>
     public ReactionsController(IReactionService reactionService)
     {
         _reactionService = reactionService;
     }
 
     /// <summary>
-    /// Add a reaction to a post (toggle logic - if same reaction exists, returns existing)
+    /// Add emoji reaction to a post (toggle logic: if same reaction exists, it will be removed)
+    /// Updates reaction counts on the post entity
     /// </summary>
+    /// <param name="postId">ID of the post to react to</param>
+    /// <param name="request">Reaction type (like, love, celebrate, insightful)</param>
+    /// <returns>Reaction type that was applied</returns>
+    /// <response code="200">Reaction added/toggled successfully</response>
+    /// <response code="401">Not authenticated</response>
+    /// <response code="429">Rate limit exceeded</response>
     [HttpPost("posts/{postId}/reactions")]
     [Authorize]
     [EnableRateLimiting("reaction")]

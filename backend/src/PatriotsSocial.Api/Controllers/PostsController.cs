@@ -7,6 +7,10 @@ using PatriotsSocial.Core.Services;
 
 namespace PatriotsSocial.Api.Controllers;
 
+/// <summary>
+/// Controller for post management: create, read, update, delete posts
+/// GET endpoints allow anonymous access, write operations require authentication
+/// </summary>
 [ApiController]
 [Route("api/posts")]
 public class PostsController : ControllerBase
@@ -14,18 +18,31 @@ public class PostsController : ControllerBase
     private readonly IPostService _postService;
     private readonly IUserService _userService;
 
+    /// <summary>
+    /// Initialize posts controller with required services
+    /// </summary>
     public PostsController(IPostService postService, IUserService userService)
     {
         _postService = postService;
         _userService = userService;
     }
 
+    /// <summary>
+    /// Extract current user ID from JWT token claims
+    /// </summary>
+    /// <returns>User ID from token</returns>
+    /// <exception cref="UnauthorizedAccessException">If user ID not found in token</exception>
     private string GetCurrentUserId()
     {
         return User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new UnauthorizedAccessException("User ID not found in token");
     }
 
+    /// <summary>
+    /// Extract current username from JWT token claims
+    /// </summary>
+    /// <returns>Username from token</returns>
+    /// <exception cref="UnauthorizedAccessException">If username not found in token</exception>
     private string GetCurrentUsername()
     {
         return User.FindFirstValue(ClaimTypes.Name)

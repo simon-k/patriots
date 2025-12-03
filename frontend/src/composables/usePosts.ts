@@ -2,6 +2,28 @@ import { ref } from 'vue'
 import { postService } from '@/services/postService'
 import type { Post } from '@/types/post'
 
+/**
+ * Composable for managing post state and operations with pagination support
+ * Provides reactive post list, loading states, and CRUD operations
+ * 
+ * @returns Object containing:
+ *   - posts: Reactive array of posts
+ *   - isLoading: Reactive loading state
+ *   - error: Reactive error message
+ *   - continuationToken: Token for pagination
+ *   - hasMore: Boolean indicating if more posts are available
+ *   - loadPosts: Function to load initial posts
+ *   - loadMorePosts: Function for infinite scroll pagination
+ *   - createPost: Function to create new post
+ *   - editPost: Function to edit existing post
+ *   - deletePost: Function to delete post
+ *   - getPostById: Function to fetch single post by ID
+ * 
+ * @example
+ * const { posts, isLoading, loadPosts, createPost } = usePosts()
+ * await loadPosts(20)
+ * await createPost('Title', '<p>Content</p>')
+ */
 export function usePosts() {
   const posts = ref<Post[]>([])
   const isLoading = ref(false)
@@ -9,6 +31,10 @@ export function usePosts() {
   const continuationToken = ref<string | null>(null)
   const hasMore = ref(true)
 
+  /**
+   * Load initial batch of posts
+   * @param limit - Number of posts to load (default: 20, max: 100)
+   */
   async function loadPosts(limit: number = 20) {
     isLoading.value = true
     error.value = null
@@ -26,6 +52,11 @@ export function usePosts() {
     }
   }
 
+  /**
+   * Load next page of posts for infinite scroll
+   * Uses continuationToken from previous request
+   * @param limit - Number of posts to load (default: 20)
+   */
   async function loadMorePosts(limit: number = 20) {
     if (!hasMore.value || isLoading.value) return
 
@@ -45,6 +76,13 @@ export function usePosts() {
     }
   }
 
+  /**
+   * Create a new post and add it to the beginning of the list
+   * @param title - Post title
+   * @param content - HTML content (max 5000 chars)
+   * @returns Created post
+   * @throws Error if creation fails
+   */
   async function createPost(title: string, content: string) {
     isLoading.value = true
     error.value = null
@@ -62,6 +100,14 @@ export function usePosts() {
     }
   }
 
+  /**
+   * Edit an existing post (author only)
+   * @param postId - ID of post to edit
+   * @param title - Updated title
+   * @param content - Updated HTML content
+   * @returns Updated post
+   * @throws Error if edit fails or unauthorized
+   */
   async function editPost(postId: string, title: string, content: string) {
     isLoading.value = true
     error.value = null

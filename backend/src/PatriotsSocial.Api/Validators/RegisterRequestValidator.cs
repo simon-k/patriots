@@ -3,8 +3,15 @@ using PatriotsSocial.Api.Models.Auth;
 
 namespace PatriotsSocial.Api.Validators;
 
+/// <summary>
+/// FluentValidation validator for RegisterRequest
+/// Enforces email format, username constraints, and password requirements
+/// </summary>
 public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 {
+    /// <summary>
+    /// Configure validation rules for user registration
+    /// </summary>
     public RegisterRequestValidator()
     {
         RuleFor(x => x.Email)

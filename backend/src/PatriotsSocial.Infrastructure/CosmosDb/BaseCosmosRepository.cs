@@ -4,15 +4,33 @@ using PatriotsSocial.Core.Repositories;
 
 namespace PatriotsSocial.Infrastructure.CosmosDb;
 
+/// <summary>
+/// Base repository implementation for CosmosDB operations
+/// Provides common CRUD operations using CosmosDB SDK
+/// </summary>
+/// <typeparam name="T">Entity type that implements IEntity</typeparam>
 public abstract class BaseCosmosRepository<T> : IRepository<T> where T : class, IEntity
 {
+    /// <summary>
+    /// CosmosDB container for this repository
+    /// </summary>
     protected readonly Container _container;
 
+    /// <summary>
+    /// Initialize repository with CosmosDB container
+    /// </summary>
+    /// <param name="container">CosmosDB container instance</param>
     protected BaseCosmosRepository(Container container)
     {
         _container = container;
     }
 
+    /// <summary>
+    /// Get entity by ID and partition key
+    /// </summary>
+    /// <param name="id">Entity ID</param>
+    /// <param name="partitionKey">CosmosDB partition key</param>
+    /// <returns>Entity if found, null if not found</returns>
     public virtual async Task<T?> GetByIdAsync(string id, string partitionKey)
     {
         try
@@ -28,6 +46,11 @@ public abstract class BaseCosmosRepository<T> : IRepository<T> where T : class, 
         }
     }
 
+    /// <summary>
+    /// Get all entities within a partition
+    /// </summary>
+    /// <param name="partitionKey">CosmosDB partition key to query</param>
+    /// <returns>Collection of all entities in the partition</returns>
     public virtual async Task<IEnumerable<T>> GetAllAsync(string partitionKey)
     {
         var query = new QueryDefinition("SELECT * FROM c");
@@ -47,6 +70,12 @@ public abstract class BaseCosmosRepository<T> : IRepository<T> where T : class, 
         return results;
     }
 
+    /// <summary>
+    /// Create new entity in CosmosDB
+    /// </summary>
+    /// <param name="entity">Entity to create</param>
+    /// <param name="partitionKey">CosmosDB partition key</param>
+    /// <returns>Created entity</returns>
     public virtual async Task<T> CreateAsync(T entity, string partitionKey)
     {
         var response = await _container.CreateItemAsync(
