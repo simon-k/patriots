@@ -9,7 +9,19 @@ public class CosmosDbConfig
 
     public CosmosDbConfig(string connectionString, string databaseName)
     {
-        _cosmosClient = new CosmosClient(connectionString);
+        var options = new CosmosClientOptions();
+        
+        // For development/testing with CosmosDB emulator, bypass SSL validation
+        if (connectionString.Contains("localhost:8081", StringComparison.OrdinalIgnoreCase))
+        {
+            options.HttpClientFactory = () => new HttpClient(new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = (_, _, _, _) => true
+            });
+            options.ConnectionMode = ConnectionMode.Gateway;
+        }
+        
+        _cosmosClient = new CosmosClient(connectionString, options);
         DatabaseName = databaseName;
     }
 

@@ -96,6 +96,8 @@ jobs:
         export Jwt__SecretKey="test-secret-key-for-e2e-tests-must-be-at-least-32-characters-long"
         export Jwt__Issuer="PatriotsSocial"
         export Jwt__Audience="PatriotsSocial"
+        export DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORT=0
+        export DOTNET_ENVIRONMENT=Development
         nohup dotnet run > /tmp/backend.log 2>&1 &
         echo $! > /tmp/backend.pid
         echo "Backend started with PID $(cat /tmp/backend.pid)"
@@ -108,6 +110,16 @@ jobs:
         echo "Backend is ready"
         echo "Backend logs:"
         head -50 /tmp/backend.log
+        
+        # Test backend endpoints
+        echo "Testing health endpoint..."
+        curl -v http://localhost:5002/api/health || echo "Health check failed"
+        
+        # Test if backend can handle requests
+        echo "Testing register endpoint (should get validation error)..."
+        curl -v -X POST http://localhost:5002/api/auth/register \
+          -H "Content-Type: application/json" \
+          -d '{"username":"test","email":"test@test.com","password":"short"}' || echo "Register test failed"
 
     # Start frontend server
     - name: Start frontend server
