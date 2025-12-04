@@ -96,15 +96,18 @@ jobs:
         export Jwt__SecretKey="test-secret-key-for-e2e-tests-must-be-at-least-32-characters-long"
         export Jwt__Issuer="PatriotsSocial"
         export Jwt__Audience="PatriotsSocial"
-        dotnet run &
+        nohup dotnet run > /tmp/backend.log 2>&1 &
         echo $! > /tmp/backend.pid
+        echo "Backend started with PID $(cat /tmp/backend.pid)"
         
     # Wait for backend to be ready
     - name: Wait for backend
       run: |
         echo "Waiting for backend to start..."
-        timeout 60 bash -c 'until curl -s http://localhost:5002/api/health > /dev/null 2>&1; do echo "Waiting..."; sleep 2; done'
+        timeout 60 bash -c 'until curl -s http://localhost:5002/api/health > /dev/null 2>&1; do echo "Waiting..."; sleep 2; done' || (echo "Backend failed to start. Logs:"; cat /tmp/backend.log; exit 1)
         echo "Backend is ready"
+        echo "Backend logs:"
+        head -50 /tmp/backend.log
 
     # Start frontend server
     - name: Start frontend server
@@ -143,6 +146,14 @@ jobs:
       with:
         name: test-results
         path: test-results/
+        retention-days: 30
+
+    - name: Upload backend logs
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: backend-logs
+        path: /tmp/backend.log
         retention-days: 30
 
     # Cleanup

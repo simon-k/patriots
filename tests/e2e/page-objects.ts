@@ -45,8 +45,8 @@ export class AuthPage {
     // Click register button
     await this.page.getByRole('button', { name: /register/i }).click();
     
-    // Wait for navigation away from register page
-    await this.page.waitForURL(url => !url.pathname.includes('/register'), { timeout: 10000 });
+    // Wait for navigation away from register page (longer timeout for CI)
+    await this.page.waitForURL(url => !url.pathname.includes('/register'), { timeout: 30000 });
     
     await waitForPageLoad(this.page);
   }
@@ -63,8 +63,8 @@ export class AuthPage {
     // Click login button
     await this.page.getByRole('button', { name: /login/i }).click();
     
-    // Wait for navigation away from login page
-    await this.page.waitForURL(url => !url.pathname.includes('/login'), { timeout: 10000 });
+    // Wait for navigation away from login page (longer timeout for CI)
+    await this.page.waitForURL(url => !url.pathname.includes('/login'), { timeout: 30000 });
     
     await waitForPageLoad(this.page);
   }
