@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Patriots Social Platform Custom Styles */
+@layer base {
+  body {
+    @apply bg-white text-gray-900 font-sans min-w-[320px];
+  }
+}
+
+@layer components {
+  .btn-patriots-primary {
+    @apply bg-patriots-red hover:bg-patriots-red/90 text-white font-semibold py-2 px-4 rounded transition-colors;
+  }
+  
+  .btn-patriots-secondary {
+    @apply bg-patriots-navy hover:bg-patriots-navy/90 text-white font-semibold py-2 px-4 rounded transition-colors;
+  }
+  
+  .input-patriots {
+    @apply border-gray-300 focus:border-patriots-red focus:ring-patriots-red rounded;
+  }
+}
+
+@layer utilities {
+  /* Screen reader only - hide visually but keep accessible to screen readers */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  
+  /* Show on focus for keyboard navigation */
+  .focus\:not-sr-only:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 1rem;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+}

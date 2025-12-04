@@ -1,0 +1,31 @@
+{
+  "name": "patriots-social-platform",
+  "version": "1.1.0",
+  "description": "A social media platform for New England Patriots fans from Denmark, featuring user registration, authentication, threaded discussions with WYSIWYG editors, emoji reactions, and Patriots.com branding.",
+  "private": true,
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test:e2e": "dotenv -e .env.playwright -- playwright test",
+    "test:e2e:ui": "dotenv -e .env.playwright -- playwright test --ui",
+    "test:e2e:headed": "dotenv -e .env.playwright -- playwright test --headed",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:debug": "dotenv -e .env.playwright -- playwright test --debug"
+  },
+  "keywords": [
+    "patriots",
+    "social-media",
+    "vue3",
+    "dotnet",
+    "azure",
+    "cosmosdb"
+  ],
+  "author": "Patriots Social Team",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "dotenv-cli": "^11.0.0",
+    "playwright": "^1.57.0"
+  }
+}

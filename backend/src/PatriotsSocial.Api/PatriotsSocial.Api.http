@@ -1,0 +1,6 @@
+@PatriotsSocial.Api_HostAddress = http://localhost:5002
+
+GET {{PatriotsSocial.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
