@@ -125,6 +125,7 @@ jobs:
     - name: Start frontend server
       working-directory: ./frontend
       run: |
+        export VITE_API_BASE_URL=http://localhost:5002/api
         npm run dev &
         echo $! > /tmp/frontend.pid
 
